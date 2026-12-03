@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4H7RPSBWNE"></script>
+    <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-4H7RPSBWNE');</script>
+    <title>グリッチ加工</title>
+    <style>
+        :root {
+            --bg: #f6f7f9;
+            --panel: #ffffff;
+            --text: #1d2330;
+            --muted: #667085;
+            --border: #d0d5dd;
+            --accent: #2f6fed;
+            --error: #d92d20;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #12151b;
+                --panel: #1b2029;
+                --text: #e6e9ef;
+                --muted: #98a2b3;
+                --border: #344054;
+                --accent: #6b9bff;
+                --error: #f97066;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+            line-height: 1.5;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin: 0 0 4px;
+        }
+
+        .lead {
+            color: var(--muted);
+            font-size: .875rem;
+            margin: 0 0 20px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 760px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .preview {
+                order: -1;
+            }
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        button,
+        .file-btn {
+            font: inherit;
+            font-size: .875rem;
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--panel);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        button.primary,
+        .file-btn {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .file-btn input {
+            display: none;
+        }
+
+        fieldset {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin: 0 0 12px;
+            padding: 8px 12px 10px;
+        }
+
+        fieldset.off .param {
+            opacity: .45;
+        }
+
+        legend {
+            font-weight: 600;
+            font-size: .9375rem;
+            padding: 0 4px;
+        }
+
+        legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .move {
+            margin-left: auto;
+            display: flex;
+            gap: 4px;
+        }
+
+        .move button {
+            padding: 0 8px;
+            font-size: .75rem;
+            line-height: 1.6;
+        }
+
+        .move button:disabled {
+            opacity: .3;
+            cursor: default;
+        }
+
+        legend label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .param {
+            display: grid;
+            grid-template-columns: 6.5em 1fr 3.2em;
+            align-items: center;
+            gap: 8px;
+            font-size: .8125rem;
+            margin-top: 4px;
+        }
+
+        .param output {
+            text-align: right;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .param input[type=range] {
+            width: 100%;
+            accent-color: var(--accent);
+        }
+
+        .param select {
+            font: inherit;
+            grid-column: 2 / 4;
+            justify-self: start;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: .75rem;
+            margin: 0;
+        }
+
+        .preview {
+            position: sticky;
+            top: 16px;
+        }
+
+        .drop {
+            background: repeating-conic-gradient(#8882 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+            border: 2px dashed transparent;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+            overflow: hidden;
+        }
+
+        .drop.over {
+            border-color: var(--accent);
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+            max-height: 80vh;
+            height: auto;
+            touch-action: none;
+            cursor: pointer;
+        }
+
+        .status {
+            color: var(--muted);
+            font-size: .8125rem;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .status .err {
+            color: var(--error);
+        }
+
+        a {
+            color: var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>グリッチ加工</h1>
+        <p class="lead">画像はブラウザの中で処理します。外部には送信しません。</p>
+
+        <div class="layout">
+            <div class="panel">
+                <div class="buttons">
+                    <label class="file-btn">画像を選ぶ<input type="file" id="file" accept="image/*"></label>
+                    <button id="download">PNGで保存</button>
+                    <button id="reseed" title="同じ設定のまま、ずれ方などのランダム要素を変えます">乱数を変える</button>
+                    <button id="randomize">おまかせ</button>
+                    <button id="reset">リセット</button>
+                </div>
+                <div id="controls"></div>
+                <p class="hint">加工は上から順にかかります。▲▼で順番を入れ替えられます。画像はドラッグ＆ドロップや貼り付けでも読み込めます。</p>
+            </div>
+
+            <div class="preview">
+                <div class="drop" id="drop">
+                    <canvas id="view"></canvas>
+                </div>
+                <div class="status">
+                    <span>押している間、元の画像を表示</span>
+                    <span id="status"></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        'use strict';
+
+        const MAX_SIDE = 1600;
+
+        // 初期の処理順はこの配列の順番（画面の ▲▼ で並べ替えられる）
+        const EFFECTS = [
+            {
+                id: 'databend', name: 'データ破損（JPEG）', on: false, params: [
+                    { k: 'amount', label: '破損数', min: 0, max: 20, v: 5 },
+                    { k: 'quality', label: 'JPEG画質', min: 10, max: 100, v: 60 },
+                ]
+            },
+            {
+                id: 'sort', name: 'ピクセルソート', on: false, params: [
+                    { k: 'low', label: '明るさ下限', min: 0, max: 255, v: 70 },
+                    { k: 'high', label: '明るさ上限', min: 0, max: 255, v: 230 },
+                    { k: 'dir', label: '方向', type: 'select', options: [['h', '横'], ['v', '縦']], v: 'h' },
+                    { k: 'rev', label: '並び', type: 'select', options: [['0', '暗→明'], ['1', '明→暗']], v: '0' },
+                ]
+            },
+            {
+                id: 'slice', name: 'スライスずらし', on: true, params: [
+                    { k: 'count', label: '本数', min: 1, max: 50, v: 14 },
+                    { k: 'amount', label: 'ずれ幅', min: 0, max: 50, v: 10, unit: '%', tip: '画像の幅に対するずれ（向きは左右ランダム）' },
+                    { k: 'height', label: '太さ', min: 0.1, max: 20, step: 0.1, v: 2, unit: '%', tip: '画像の高さに対する太さ（各スライスは設定値の30〜100%）' },
+                ]
+            },
+            {
+                id: 'block', name: 'ブロック崩れ', on: true, params: [
+                    { k: 'count', label: '個数', min: 0, max: 100, v: 12 },
+                    { k: 'size', label: '大きさ', min: 0, max: 50, v: 10, unit: '%', tip: '画像の幅・高さに対するブロックの幅・高さ' },
+                    { k: 'color', label: '色化け', min: 0, max: 100, v: 50 },
+                ]
+            },
+            {
+                id: 'rgb', name: 'RGBずれ', on: true, params: [
+                    { k: 'amount', label: 'ずれ幅', min: 0, max: 10, step: 0.1, v: 0.8, unit: '%', tip: '画像の幅に対するずれ' },
+                    { k: 'angle', label: '角度', min: 0, max: 359, v: 0, unit: '°' },
+                ]
+            },
+            {
+                id: 'noise', name: 'ノイズ', on: false, params: [
+                    { k: 'amount', label: '強さ', min: 0, max: 100, v: 25 },
+                    { k: 'grain', label: '粒の大きさ', min: 0.1, max: 3, step: 0.1, v: 0.1, unit: '%', tip: '画像の長い辺に対する粒の大きさ' },
+                    { k: 'mono', label: '色', type: 'select', options: [['0', 'カラー'], ['1', 'モノクロ']], v: '0' },
+                ]
+            },
+            {
+                id: 'scan', name: '走査線', on: false, params: [
+                    { k: 'opacity', label: '濃さ', min: 0, max: 100, v: 35 },
+                    { k: 'gap', label: '間隔', min: 0.2, max: 5, step: 0.1, v: 0.5, unit: '%', tip: '画像の高さに対する線の間隔' },
+                    { k: 'thick', label: '線の太さ', min: 10, max: 90, v: 50, unit: '%', tip: '間隔に対する暗い線の太さ' },
+                ]
+            },
+        ];
+
+        // ---------- 状態 ----------
+        const state = { seed: 1 };
+        function resetState() {
+            state.order = EFFECTS.map((e) => e.id);
+            for (const e of EFFECTS) {
+                state[e.id] = { on: e.on };
+                for (const p of e.params) state[e.id][p.k] = p.v;
+            }
+        }
+        resetState();
+
+        // ---------- 乱数 ----------
+        function mulberry32(a) {
+            return function () {
+                a |= 0; a = a + 0x6D2B79F5 | 0;
+                let t = Math.imul(a ^ a >>> 15, 1 | a);
+                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+        // 効果ごとに別系列の乱数にして、ある効果の設定を変えても他のずれ方が変わらないようにする
+        const rngFor = (i) => mulberry32(state.seed * 7919 + i * 104729);
+
+        // ---------- UI 構築 ----------
+        const fmt = (p, v) => v + (p.unit || '');
+        const controls = document.getElementById('controls');
+        const inputs = {}; // id.k -> element
+
+        for (const e of EFFECTS) {
+            const fs = document.createElement('fieldset');
+            const lg = document.createElement('legend');
+            const lab = document.createElement('label');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.addEventListener('change', () => { state[e.id].on = cb.checked; syncFieldset(); schedule(); });
+            lab.append(cb, e.name);
+            const move = document.createElement('span');
+            move.className = 'move';
+            const up = document.createElement('button');
+            up.textContent = '▲'; up.title = '先にかける';
+            up.addEventListener('click', () => moveEffect(e.id, -1));
+            const down = document.createElement('button');
+            down.textContent = '▼'; down.title = '後にかける';
+            down.addEventListener('click', () => moveEffect(e.id, 1));
+            move.append(up, down);
+            e.fs = fs; e.up = up; e.down = down;
+            lg.append(lab, move);
+            fs.append(lg);
+            inputs[e.id + '.on'] = cb;
+            const syncFieldset = () => fs.classList.toggle('off', !state[e.id].on);
+            e.sync = syncFieldset;
+
+            for (const p of e.params) {
+                const row = document.createElement('label');
+                row.className = 'param';
+                const name = document.createElement('span');
+                name.textContent = p.label;
+                if (p.tip) row.title = p.tip;
+                row.append(name);
+                let el;
+                if (p.type === 'select') {
+                    el = document.createElement('select');
+                    for (const [val, text] of p.options) el.add(new Option(text, val));
+                    el.addEventListener('change', () => { state[e.id][p.k] = el.value; schedule(); });
+                    row.append(el);
+                } else {
+                    el = document.createElement('input');
+                    el.type = 'range';
+                    el.min = p.min; el.max = p.max; el.step = p.step || 1;
+                    const out = document.createElement('output');
+                    el.addEventListener('input', () => {
+                        state[e.id][p.k] = +el.value;
+                        out.textContent = fmt(p, el.value);
+                        schedule();
+                    });
+                    el.out = out;
+                    row.append(el, out);
+                }
+                inputs[e.id + '.' + p.k] = el;
+                fs.append(row);
+            }
+            controls.append(fs);
+        }
+
+        const byId = Object.fromEntries(EFFECTS.map((e) => [e.id, e]));
+
+        function moveEffect(id, dir) {
+            const o = state.order, i = o.indexOf(id), j = i + dir;
+            if (j < 0 || j >= o.length) return;
+            [o[i], o[j]] = [o[j], o[i]];
+            applyOrder();
+            schedule();
+        }
+
+        function applyOrder() {
+            state.order.forEach((id, i) => {
+                const e = byId[id];
+                controls.append(e.fs);
+                e.up.disabled = i === 0;
+                e.down.disabled = i === state.order.length - 1;
+            });
+        }
+
+        function syncInputs() {
+            applyOrder();
+            for (const e of EFFECTS) {
+                inputs[e.id + '.on'].checked = state[e.id].on;
+                e.sync();
+                for (const p of e.params) {
+                    const el = inputs[e.id + '.' + p.k];
+                    el.value = state[e.id][p.k];
+                    if (el.out) el.out.textContent = fmt(p, el.value);
+                }
+            }
+        }
+        syncInputs();
+
+        // ---------- 画像読み込み ----------
+        const src = document.createElement('canvas');
+        const srcCtx = src.getContext('2d', { willReadFrequently: true });
+        const result = document.createElement('canvas');
+        const resultCtx = result.getContext('2d', { willReadFrequently: true });
+        const view = document.getElementById('view');
+        const viewCtx = view.getContext('2d');
+        const statusEl = document.getElementById('status');
+        let srcVersion = 0;
+
+        function setSource(drawable, w, h) {
+            const scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+            src.width = Math.max(1, Math.round(w * scale));
+            src.height = Math.max(1, Math.round(h * scale));
+            srcCtx.fillStyle = '#000';
+            srcCtx.fillRect(0, 0, src.width, src.height);
+            srcCtx.drawImage(drawable, 0, 0, src.width, src.height);
+            srcVersion++;
+            schedule();
+        }
+
+        function loadFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                setSource(img, img.naturalWidth, img.naturalHeight);
+                URL.revokeObjectURL(url);
+            };
+            img.onerror = () => {
+                statusEl.innerHTML = '<span class="err">画像を読み込めませんでした</span>';
+                URL.revokeObjectURL(url);
+            };
+            img.src = url;
+        }
+
+        function drawSample() {
+            const c = document.createElement('canvas');
+            c.width = 960; c.height = 600;
+            const g = c.getContext('2d');
+            const grad = g.createLinearGradient(0, 0, 960, 600);
+            grad.addColorStop(0, '#1b2a6b');
+            grad.addColorStop(.5, '#b8327a');
+            grad.addColorStop(1, '#f4a03a');
+            g.fillStyle = grad;
+            g.fillRect(0, 0, 960, 600);
+            for (let i = 0; i < 9; i++) {
+                g.fillStyle = `hsla(${i * 40},80%,60%,.55)`;
+                g.beginPath();
+                g.arc(110 + i * 95, 300 + Math.sin(i) * 150, 60 + (i % 3) * 25, 0, Math.PI * 2);
+                g.fill();
+            }
+            g.fillStyle = '#fff';
+            g.font = 'bold 150px system-ui, sans-serif';
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillText('GLITCH', 480, 300);
+            g.font = '28px system-ui, sans-serif';
+            g.fillText('画像を選ぶか、ここにドロップ', 480, 430);
+            setSource(c, c.width, c.height);
+        }
+
+        document.getElementById('file').addEventListener('change', (ev) => loadFile(ev.target.files[0]));
+        const drop = document.getElementById('drop');
+        drop.addEventListener('dragover', (ev) => { ev.preventDefault(); drop.classList.add('over'); });
+        drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+        drop.addEventListener('drop', (ev) => {
+            ev.preventDefault();
+            drop.classList.remove('over');
+            loadFile(ev.dataTransfer.files[0]);
+        });
+        document.addEventListener('paste', (ev) => {
+            for (const item of ev.clipboardData.items) {
+                if (item.type.startsWith('image/')) { loadFile(item.getAsFile()); break; }
+            }
+        });
+
+        // ---------- 押している間、元画像を表示 ----------
+        let showingOriginal = false;
+        function present() {
+            view.width = result.width;
+            view.height = result.height;
+            viewCtx.drawImage(showingOriginal ? src : result, 0, 0);
+        }
+        view.addEventListener('pointerdown', (ev) => { view.setPointerCapture(ev.pointerId); showingOriginal = true; present(); });
+        const release = () => { if (showingOriginal) { showingOriginal = false; present(); } };
+        view.addEventListener('pointerup', release);
+        view.addEventListener('pointercancel', release);
+
+        // ---------- データ破損（JPEG のバイト列を書き換える） ----------
+        let bendCache = { key: '', canvas: null, failed: false };
+
+        function blobToImage(blob) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(blob);
+                const img = new Image();
+                img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode')); };
+                img.src = url;
+            });
+        }
+
+        const bendIn = document.createElement('canvas');
+        const bendInCtx = bendIn.getContext('2d');
+
+        // key は「元画像・乱数・ここまでにかかった加工の設定」をまとめたもの。同じなら前回の結果を使い回す
+        async function getBent(img, key) {
+            const s = state.databend;
+            if (bendCache.key === key) return bendCache;
+            bendIn.width = img.width; bendIn.height = img.height;
+            bendInCtx.putImageData(img, 0, 0);
+            // 破損数 0 のときは JPEG 圧縮のノイズだけがかかる
+
+            const jpeg = await new Promise((r) => bendIn.toBlob(r, 'image/jpeg', s.quality / 100));
+            const bytes = new Uint8Array(await jpeg.arrayBuffer());
+
+            // 画像データ本体（SOS マーカー以降）だけを壊す。ヘッダを壊すと開けなくなるため
+            let start = 2;
+            for (let i = 2; i < bytes.length - 3; i++) {
+                if (bytes[i] === 0xFF && bytes[i + 1] === 0xDA) {
+                    start = i + 2 + ((bytes[i + 2] << 8) | bytes[i + 3]);
+                    break;
+                }
+            }
+            const end = bytes.length - 2; // 末尾の EOI は残す
+
+            const rng = rngFor(0);
+            let out = null;
+            for (let attempt = 0; attempt < 4 && !out; attempt++) {
+                const b = bytes.slice();
+                for (let n = 0; n < s.amount; n++) {
+                    const pos = start + Math.floor(rng() * (end - start));
+                    b[pos] = Math.floor(rng() * 255); // 0xFF はマーカー扱いになるので使わない
+                }
+                try {
+                    out = await blobToImage(new Blob([b], { type: 'image/jpeg' }));
+                } catch (_) { /* 開けなかったら別の壊し方で再挑戦 */ }
+            }
+
+            const c = document.createElement('canvas');
+            c.width = img.width; c.height = img.height;
+            const g = c.getContext('2d', { willReadFrequently: true });
+            if (out) g.drawImage(out, 0, 0, c.width, c.height);
+            else g.drawImage(bendIn, 0, 0);
+            bendCache = { key, data: g.getImageData(0, 0, c.width, c.height).data, failed: !out };
+            return bendCache;
+        }
+
+        // ---------- 各効果 ----------
+        const lum = (p) => ((p & 255) * 299 + ((p >>> 8) & 255) * 587 + ((p >>> 16) & 255) * 114) / 1000 | 0;
+
+        function pixelSort(px, w, h, s) {
+            let lo = Math.min(s.low, s.high), hi = Math.max(s.low, s.high);
+            const rev = s.rev === '1';
+            const vertical = s.dir === 'v';
+            const lines = vertical ? w : h, len = vertical ? h : w;
+            const stride = vertical ? w : 1;
+            const buf = new Float64Array(len);
+            const TWO32 = 4294967296;
+
+            for (let line = 0; line < lines; line++) {
+                const base = vertical ? line : line * w;
+                let i = 0;
+                while (i < len) {
+                    const l = lum(px[base + i * stride]);
+                    if (l < lo || l > hi) { i++; continue; }
+                    const start = i;
+                    while (i < len) {
+                        const l2 = lum(px[base + i * stride]);
+                        if (l2 < lo || l2 > hi) break;
+                        i++;
+                    }
+                    const n = i - start;
+                    if (n < 2) continue;
+                    // 明るさを上位、画素値を下位に詰めて数値ソートする
+                    const run = buf.subarray(0, n);
+                    for (let j = 0; j < n; j++) {
+                        const p = px[base + (start + j) * stride] >>> 0;
+                        run[j] = lum(p) * TWO32 + p;
+                    }
+                    run.sort();
+                    for (let j = 0; j < n; j++) {
+                        const v = run[rev ? n - 1 - j : j];
+                        px[base + (start + j) * stride] = v % TWO32;
+                    }
+                }
+            }
+        }
+
+        function sliceShift(px, w, h, s, rng) {
+            const maxOff = s.amount / 100 * w;
+            const maxH = Math.max(1, s.height / 100 * h);
+            const row = new Uint32Array(w);
+            for (let n = 0; n < s.count; n++) {
+                const y0 = Math.floor(rng() * h);
+                const bh = Math.max(1, Math.round(maxH * (0.3 + 0.7 * rng())));
+                const dx = Math.round((rng() < .5 ? -1 : 1) * maxOff);
+                if (dx === 0) continue;
+                for (let y = y0; y < Math.min(h, y0 + bh); y++) {
+                    const off = y * w;
+                    row.set(px.subarray(off, off + w));
+                    for (let x = 0; x < w; x++) {
+                        px[off + x] = row[((x - dx) % w + w) % w];
+                    }
+                }
+            }
+        }
+
+        function blockCorrupt(px, w, h, s, rng) {
+            for (let n = 0; n < s.count; n++) {
+                const bw = Math.round(s.size / 100 * w);
+                const bh = Math.round(s.size / 100 * h);
+                if (bw < 1 || bh < 1) return;
+                const sx = Math.floor(rng() * (w - 1));
+                const sy = Math.floor(rng() * (h - 1));
+                const dx = Math.round((rng() * 2 - 1) * bw);
+                const dy = Math.round((rng() - .5) * bh);
+                const colorize = rng() * 100 < s.color;
+                const mode = Math.floor(rng() * 4);
+                const tmp = new Uint32Array(bw * bh);
+                for (let y = 0; y < bh; y++) {
+                    for (let x = 0; x < bw; x++) {
+                        const xx = Math.min(w - 1, sx + x), yy = Math.min(h - 1, sy + y);
+                        tmp[y * bw + x] = px[yy * w + xx];
+                    }
+                }
+                for (let y = 0; y < bh; y++) {
+                    const ty = sy + dy + y;
+                    if (ty < 0 || ty >= h) continue;
+                    for (let x = 0; x < bw; x++) {
+                        const tx = sx + dx + x;
+                        if (tx < 0 || tx >= w) continue;
+                        let p = tmp[y * bw + x];
+                        if (colorize) {
+                            const r = p & 255, g = (p >>> 8) & 255, b = (p >>> 16) & 255;
+                            if (mode === 0) p = (255 << 24) | (r << 16) | (g << 8) | b;         // R と B を入れ替え
+                            else if (mode === 1) p = (255 << 24) | (g << 16) | (r << 8) | b;    // チャンネル回転
+                            else if (mode === 2) p = (255 << 24) | ((255 - b) << 16) | ((255 - g) << 8) | (255 - r); // 反転
+                            else p = (255 << 24) | (g << 8);                                    // 緑だけ残す
+                        }
+                        px[ty * w + tx] = p;
+                    }
+                }
+            }
+        }
+
+        function rgbShift(data, w, h, s) {
+            const off = s.amount / 100 * w;
+            const a = s.angle * Math.PI / 180;
+            const dx = Math.round(Math.cos(a) * off), dy = Math.round(Math.sin(a) * off);
+            if (dx === 0 && dy === 0) return;
+            const srcData = data.slice();
+            for (let y = 0; y < h; y++) {
+                const ry = Math.min(h - 1, Math.max(0, y - dy));
+                const by = Math.min(h - 1, Math.max(0, y + dy));
+                for (let x = 0; x < w; x++) {
+                    const rx = Math.min(w - 1, Math.max(0, x - dx));
+                    const bx = Math.min(w - 1, Math.max(0, x + dx));
+                    const i = (y * w + x) * 4;
+                    data[i] = srcData[(ry * w + rx) * 4];
+                    data[i + 2] = srcData[(by * w + bx) * 4 + 2];
+                }
+            }
+        }
+
+        function noise(data, w, h, s, rng) {
+            const amt = s.amount * 1.6;
+            const mono = s.mono === '1';
+            const g = Math.max(1, Math.round(s.grain / 100 * Math.max(w, h)));
+            // 粒ごとの値を先に作り、各画素はその粒の値を足す
+            const cw = Math.ceil(w / g), ch = Math.ceil(h / g);
+            const cells = new Float32Array(cw * ch * 3);
+            for (let i = 0; i < cells.length; i += 3) {
+                cells[i] = (rng() - .5) * amt;
+                cells[i + 1] = mono ? cells[i] : (rng() - .5) * amt;
+                cells[i + 2] = mono ? cells[i] : (rng() - .5) * amt;
+            }
+            for (let y = 0; y < h; y++) {
+                const crow = ((y / g) | 0) * cw;
+                for (let x = 0, i = y * w * 4; x < w; x++, i += 4) {
+                    const c = (crow + ((x / g) | 0)) * 3;
+                    data[i] += cells[c]; data[i + 1] += cells[c + 1]; data[i + 2] += cells[c + 2];
+                }
+            }
+        }
+
+        function scanlines(data, w, h, s) {
+            const k = 1 - s.opacity / 100;
+            const gap = Math.max(2, s.gap / 100 * h);
+            for (let y = 0; y < h; y++) {
+                if ((y / gap) % 1 >= s.thick / 100) continue; // 間隔のうち先頭の「太さ」分を暗くする
+                for (let x = 0, i = y * w * 4; x < w; x++, i += 4) {
+                    data[i] *= k; data[i + 1] *= k; data[i + 2] *= k;
+                }
+            }
+        }
+
+        // ---------- 描画 ----------
+        let pending = false, renderToken = 0;
+        function schedule() {
+            if (pending) return;
+            pending = true;
+            requestAnimationFrame(() => { pending = false; render(); });
+        }
+
+        async function render() {
+            const token = ++renderToken;
+            const t0 = performance.now();
+            let note = '';
+            const w = src.width, h = src.height;
+            const img = srcCtx.getImageData(0, 0, w, h);
+            const data = img.data;
+            const px = new Uint32Array(data.buffer);
+            const done = []; // ここまでにかけた加工の設定（データ破損のキャッシュ判定用）
+
+            for (const id of state.order) {
+                const s = state[id];
+                if (!s.on) continue;
+                if (id === 'databend') {
+                    const key = JSON.stringify([srcVersion, state.seed, done, s]);
+                    const bent = await getBent(img, key);
+                    if (token !== renderToken) return; // 古い描画は捨てる
+                    data.set(bent.data);
+                    if (bent.failed) note = '（データ破損は失敗したので省略）';
+                }
+                else if (id === 'sort') pixelSort(px, w, h, s);
+                else if (id === 'slice') sliceShift(px, w, h, s, rngFor(2));
+                else if (id === 'block') blockCorrupt(px, w, h, s, rngFor(3));
+                else if (id === 'rgb') rgbShift(data, w, h, s);
+                else if (id === 'noise') noise(data, w, h, s, rngFor(5));
+                else if (id === 'scan') scanlines(data, w, h, s);
+                done.push([id, s]);
+            }
+
+            result.width = w; result.height = h;
+            resultCtx.putImageData(img, 0, 0);
+            present();
+            const ms = Math.round(performance.now() - t0);
+            statusEl.textContent = `${w}×${h}px ・ ${ms}ms ${note}`;
+        }
+
+        // ---------- ボタン ----------
+        document.getElementById('reseed').addEventListener('click', () => {
+            state.seed = (Math.random() * 1e9) | 0;
+            schedule();
+        });
+
+        document.getElementById('reset').addEventListener('click', () => {
+            resetState();
+            syncInputs();
+            schedule();
+        });
+
+        document.getElementById('randomize').addEventListener('click', () => {
+            const r = Math.random;
+            state.seed = (r() * 1e9) | 0;
+            for (const e of EFFECTS) {
+                state[e.id].on = r() < .5;
+                for (const p of e.params) {
+                    if (p.type === 'select') state[e.id][p.k] = p.options[Math.floor(r() * p.options.length)][0];
+                    else {
+                        const step = p.step || 1;
+                        state[e.id][p.k] = +(p.min + Math.round(r() * (p.max - p.min) / step) * step).toFixed(1);
+                    }
+                }
+            }
+            // 何もかからないのを避ける
+            if (!EFFECTS.some((e) => state[e.id].on)) state.slice.on = true;
+            syncInputs();
+            schedule();
+        });
+
+        document.getElementById('download').addEventListener('click', () => {
+            result.toBlob((blob) => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'glitch.png';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            }, 'image/png');
+        });
+
+        drawSample();
+    </script>
+</body>
+
+</html>

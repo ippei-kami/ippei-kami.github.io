@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4H7RPSBWNE"></script>
+    <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-4H7RPSBWNE');</script>
+    <title>三色旗ジェネレータ</title>
+    <style>
+        :root {
+            --bg: #f6f7f9;
+            --panel: #ffffff;
+            --text: #1d2330;
+            --muted: #667085;
+            --border: #d0d5dd;
+            --accent: #2f6fed;
+            --error: #d92d20;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #12151b;
+                --panel: #1b2029;
+                --text: #e6e9ef;
+                --muted: #98a2b3;
+                --border: #344054;
+                --accent: #6b9bff;
+                --error: #f97066;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+            line-height: 1.5;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin: 0 0 20px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 720px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        fieldset {
+            border: none;
+            margin: 0 0 20px;
+            padding: 0;
+        }
+
+        fieldset:last-child {
+            margin-bottom: 0;
+        }
+
+        legend {
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding: 0;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            font: inherit;
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 8px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        input[type="text"] {
+            font-family: ui-monospace, Menlo, Consolas, monospace;
+            text-transform: uppercase;
+        }
+
+        input.invalid {
+            border-color: var(--error);
+            outline-color: var(--error);
+        }
+
+        input[type="color"] {
+            width: 40px;
+            height: 34px;
+            padding: 0;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: none;
+            cursor: pointer;
+            flex: none;
+        }
+
+        .presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        button {
+            font: inherit;
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 4px 10px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            border-color: var(--accent);
+        }
+
+        button.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            padding: 8px 14px;
+        }
+
+        .seg {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .seg label {
+            flex: 1;
+            text-align: center;
+            padding: 6px 0;
+            cursor: pointer;
+        }
+
+        .seg input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .seg label:has(input:focus-visible) {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        .seg label:has(input:checked) {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .color-row {
+            margin-bottom: 8px;
+        }
+
+        .color-row span.idx {
+            width: 3.5em;
+            flex: none;
+            color: var(--muted);
+            font-size: 0.9em;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 0.85em;
+            margin: 4px 0 0;
+        }
+
+        .error {
+            color: var(--error);
+            font-size: 0.85em;
+            min-height: 1.3em;
+            margin: 4px 0 0;
+        }
+
+        .preview {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 320px;
+        }
+
+        .stage svg {
+            /* 幅は render() で min(100%, 60vh × 縦横比) を指定し、高さは比率から決める */
+            height: auto;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .actions label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .actions input[type="number"] {
+            width: 90px;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>三色旗ジェネレータ</h1>
+        <div class="layout">
+            <form class="panel" id="form" autocomplete="off" onsubmit="return false">
+                <fieldset>
+                    <legend>縦横比（横 : 縦）</legend>
+                    <div class="row">
+                        <input type="number" id="ratioW" min="0.1" step="0.1" value="2" aria-label="横">
+                        <span>:</span>
+                        <input type="number" id="ratioH" min="0.1" step="0.1" value="1" aria-label="縦">
+                    </div>
+                    <div class="presets" id="presets">
+                        <button type="button" data-w="3" data-h="2">3:2</button>
+                        <button type="button" data-w="5" data-h="3">5:3</button>
+                        <button type="button" data-w="2" data-h="1">2:1</button>
+                        <button type="button" data-w="1" data-h="1">1:1</button>
+                    </div>
+                    <p class="error" id="ratioError"></p>
+                </fieldset>
+
+                <fieldset>
+                    <legend>色の並び</legend>
+                    <div class="seg">
+                        <label><input type="radio" name="dir" value="vertical" checked>縦縞（左→右）</label>
+                        <label><input type="radio" name="dir" value="horizontal">横縞（上→下）</label>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>色（RGB 16進）</legend>
+                    <div id="colors"></div>
+                    <p class="hint">#RRGGBB または #RGB 形式（# は省略可）</p>
+                </fieldset>
+            </form>
+
+            <section class="panel preview">
+                <div class="stage" id="stage"></div>
+                <div class="actions">
+                    <label>PNG 幅 <input type="number" id="pngWidth" min="1" max="8000" value="1200"> px</label>
+                    <button type="button" class="primary" id="dlPng">PNG を保存</button>
+                    <button type="button" class="primary" id="dlSvg">SVG を保存</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        (() => {
+            const DEFAULT_COLORS = ['#169B62', '#FFFFFF', '#FF883E'];
+            const LABELS = ['1 色目', '2 色目', '3 色目'];
+            const state = { w: 2, h: 1, dir: 'vertical', colors: DEFAULT_COLORS.slice() };
+
+            const $ = (id) => document.getElementById(id);
+            const colorsEl = $('colors');
+
+            // "#RGB" / "#RRGGBB"（# 省略可）を "#RRGGBB" に正規化。不正なら null
+            function normalizeHex(input) {
+                let s = input.trim().replace(/^#/, '');
+                if (/^[0-9a-fA-F]{3}$/.test(s)) s = s.split('').map((c) => c + c).join('');
+                if (!/^[0-9a-fA-F]{6}$/.test(s)) return null;
+                return '#' + s.toUpperCase();
+            }
+
+            // 色入力欄を生成
+            state.colors.forEach((c, i) => {
+                const row = document.createElement('div');
+                row.className = 'row color-row';
+                row.innerHTML = `
+      <span class="idx">${LABELS[i]}</span>
+      <input type="color" value="${c}" aria-label="${LABELS[i]}（カラーピッカー）">
+      <input type="text" value="${c}" maxlength="7" spellcheck="false" aria-label="${LABELS[i]}（16進）">`;
+                const picker = row.querySelector('input[type="color"]');
+                const text = row.querySelector('input[type="text"]');
+                picker.addEventListener('input', () => {
+                    state.colors[i] = picker.value.toUpperCase();
+                    text.value = state.colors[i];
+                    text.classList.remove('invalid');
+                    render();
+                });
+                text.addEventListener('input', () => {
+                    const hex = normalizeHex(text.value);
+                    text.classList.toggle('invalid', hex === null);
+                    if (hex) {
+                        state.colors[i] = hex;
+                        picker.value = hex;
+                        render();
+                    }
+                });
+                text.addEventListener('blur', () => {
+                    text.value = state.colors[i];
+                    text.classList.remove('invalid');
+                });
+                colorsEl.appendChild(row);
+            });
+
+            // 縦横比
+            function readRatio() {
+                const w = parseFloat($('ratioW').value);
+                const h = parseFloat($('ratioH').value);
+                const ok = w > 0 && h > 0 && isFinite(w) && isFinite(h);
+                $('ratioError').textContent = ok ? '' : '正の数を入力してください';
+                if (ok) { state.w = w; state.h = h; render(); }
+            }
+            $('ratioW').addEventListener('input', readRatio);
+            $('ratioH').addEventListener('input', readRatio);
+            $('presets').addEventListener('click', (e) => {
+                const b = e.target.closest('button');
+                if (!b) return;
+                $('ratioW').value = b.dataset.w;
+                $('ratioH').value = b.dataset.h;
+                readRatio();
+            });
+
+            // 縞の向き
+            document.querySelectorAll('input[name="dir"]').forEach((r) =>
+                r.addEventListener('change', () => { state.dir = r.value; render(); }));
+
+            // SVG を生成（基準サイズは横 = 900）
+            function buildSvg(width) {
+                const W = width;
+                const H = W * state.h / state.w;
+                const rects = state.colors.map((c, i) => {
+                    if (state.dir === 'vertical') {
+                        const x = W * i / 3, x2 = W * (i + 1) / 3;
+                        return `<rect x="${x}" y="0" width="${x2 - x}" height="${H}" fill="${c}"/>`;
+                    }
+                    const y = H * i / 3, y2 = H * (i + 1) / 3;
+                    return `<rect x="0" y="${y}" width="${W}" height="${y2 - y}" fill="${c}"/>`;
+                }).join('');
+                return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="crispEdges">${rects}</svg>`;
+            }
+
+            function render() {
+                $('stage').innerHTML = buildSvg(900);
+                // max-width と max-height を併用すると比率が崩れて影が旗からはみ出すため、幅だけで制約する
+                $('stage').firstChild.style.width = `min(100%, calc(60vh * ${state.w / state.h}))`;
+            }
+
+            function download(blob, name) {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = name;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            }
+
+            $('dlSvg').addEventListener('click', () => {
+                download(new Blob([buildSvg(900)], { type: 'image/svg+xml' }), 'tricolor.svg');
+            });
+
+            // PNG は canvas に直接描画（ストライプ境界を整数ピクセルに揃える）
+            $('dlPng').addEventListener('click', () => {
+                const W = Math.max(1, Math.min(8000, Math.round(parseFloat($('pngWidth').value) || 1200)));
+                const H = Math.max(1, Math.round(W * state.h / state.w));
+                const canvas = document.createElement('canvas');
+                canvas.width = W;
+                canvas.height = H;
+                const ctx = canvas.getContext('2d');
+                state.colors.forEach((c, i) => {
+                    ctx.fillStyle = c;
+                    if (state.dir === 'vertical') {
+                        const x = Math.round(W * i / 3), x2 = Math.round(W * (i + 1) / 3);
+                        ctx.fillRect(x, 0, x2 - x, H);
+                    } else {
+                        const y = Math.round(H * i / 3), y2 = Math.round(H * (i + 1) / 3);
+                        ctx.fillRect(0, y, W, y2 - y);
+                    }
+                });
+                canvas.toBlob((blob) => download(blob, 'tricolor.png'), 'image/png');
+            });
+
+            render();
+        })();
+    </script>
+</body>
+</html>
