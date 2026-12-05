@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4H7RPSBWNE"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-4H7RPSBWNE');</script>
+<title>Make 10 チャレンジ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef3f6,#0f1a22);--ink:light-dark(#13232f,#e6eef3);--mute:light-dark(#566b78,#93a8b5);
+  --line:light-dark(#8fb5cc,#3d6680);
+  --acc:#ff6a13;--acc-ink:#fff;--ok:light-dark(#127a4a,#4fd08f);--ng:light-dark(#c62d2d,#ff7a7a);
+  --card:light-dark(#ffffff,#152430)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 48px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0;font-weight:900;text-wrap:balance}
+h1 b{color:var(--acc)}
+.sub{color:var(--mute);margin:.4em 0 0}
+.hide{display:none!important}
+.ticket{position:relative;background:var(--card);border-radius:14px;padding:18px clamp(14px,4vw,30px) 20px;box-shadow:0 10px 24px -14px #0006;margin:22px 0}
+.thead{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);position:relative;font-weight:700}
+.thead .time{font-family:"DotGothic16",monospace;font-size:17px;color:var(--ink);white-space:nowrap}
+.row{display:flex;align-items:center;justify-content:center;gap:clamp(2px,1.2vw,10px);margin:18px 0 8px;position:relative}
+.d{font-family:"DotGothic16",monospace;font-size:clamp(46px,13vw,84px);line-height:1;width:.8em;text-align:center}
+.n5 .d{font-size:clamp(38px,10vw,76px);width:.75em}
+.slot{width:clamp(40px,11vw,58px);height:clamp(40px,11vw,58px);border-radius:50%;border:2px dashed var(--line);background:var(--bg);
+  font-size:clamp(22px,6vw,30px);font-weight:900;display:grid;place-items:center;padding:0;flex:none;transition:transform .15s}
+.n5 .slot{width:clamp(38px,9.5vw,56px);height:clamp(38px,9.5vw,56px)}
+.slot.f{border-style:solid;border-color:var(--ink);background:var(--card)}
+.slot.on{border-color:var(--acc);border-style:solid;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent);transform:scale(1.06)}
+.goal{text-align:center;font-family:"DotGothic16",monospace;font-size:22px;position:relative;color:var(--mute)}
+.goal b{color:var(--ink);font-size:30px}
+/* 進行 */
+.pips{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:18px}
+.pips i{height:8px;border-radius:4px;background:var(--line);opacity:.35}
+.pips i.done{background:var(--ink);opacity:.8}.pips i.now{background:var(--acc);opacity:1}
+/* キー */
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.key{height:clamp(64px,16vw,84px);border-radius:14px;border:0;background:var(--card);font-size:clamp(30px,8vw,40px);font-weight:900;box-shadow:0 3px 0 var(--line)}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.acts{display:grid;grid-template-columns:1fr 1.2fr 1.6fr;gap:10px;margin-top:12px}
+.btn{min-height:56px;border-radius:14px;border:2px solid var(--ink);background:transparent;font-size:17px;font-weight:700;padding:8px 10px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.hint{color:var(--mute);font-size:13px;margin:14px 0 0;text-align:center}
+/* スタート */
+.rules{background:var(--card);border-radius:14px;padding:16px 20px;margin:0 0 18px}
+.rules ol{margin:0;padding-left:1.3em}.rules li{margin:.25em 0}
+.big{width:100%;min-height:64px;font-size:20px}
+/* 結果 */
+.score{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.score div{background:var(--card);border-radius:14px;padding:14px 18px}
+.score span{display:block;color:var(--mute);font-size:14px;font-weight:700}
+.score b{font-family:"DotGothic16",monospace;font-size:clamp(38px,10vw,56px);line-height:1.1;white-space:nowrap}
+.best{color:var(--mute);font-size:14px;margin:-8px 0 14px}
+.list{display:grid;gap:10px;margin-bottom:20px}
+.it{background:var(--card);border-radius:12px;padding:12px 16px;border-left:6px solid var(--ok);display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:start}
+.it.x{border-left-color:var(--ng)}
+.it .q{font-weight:900;font-size:15px;grid-row:span 3;width:2.2em}
+.it .mk{font-weight:900;font-size:15px;white-space:nowrap;color:var(--ok);text-align:right;line-height:1.3}.it.x .mk{color:var(--ng)}
+.it .ds{font-family:"DotGothic16",monospace;font-size:24px;letter-spacing:.15em}
+.it .t{font-family:"DotGothic16",monospace;color:var(--mute);white-space:nowrap}
+.it p{margin:0;font-size:15px;grid-column:2/4}
+.it p small{color:var(--mute);font-weight:700;margin-right:.5em}
+.ex{font-family:"DotGothic16",monospace;font-size:17px}
+@keyframes punch{from{transform:translateX(18px);opacity:0}to{transform:none;opacity:1}}
+.anim{animation:punch .25s ease-out}
+@media(prefers-reduced-motion:reduce){.anim{animation:none}.slot{transition:none}}
+@media(max-width:420px){.acts{grid-template-columns:1fr 1fr}.acts .pri{grid-column:1/3;order:-1}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Make <b>10</b> チャレンジ</h1>
+    <p class="sub">数字の間に演算子を入れて、ちょうど10を作ろう。</p>
+  </header>
+
+  <section id="start">
+    <div class="ticket">
+      <div class="thead"><span>見本</span><span>全10問</span></div>
+      <div class="row"><span class="d">1</span><span class="slot f">+</span><span class="d">2</span><span class="slot f">+</span><span class="d">3</span><span class="slot f">+</span><span class="d">4</span></div>
+      <div class="goal">= <b>10</b></div>
+    </div>
+    <div class="rules">
+      <ol>
+        <li>0〜9の数字が並びます。<b>順番の入れ替えはできません。</b></li>
+        <li>数字の間に <b>＋ − × ÷</b> を選んで10を作ります（× ÷ が先に計算されます）。</li>
+        <li>どうやっても10にならないときは「<b>解なし</b>」を選びます。</li>
+        <li>通常は数字4つ。<b>8問目は3つ、9問目は5つ</b>です。</li>
+        <li>途中で正誤は出ません。10問終わったら答え合わせと回答時間を発表します。</li>
+      </ol>
+    </div>
+    <button class="btn pri big" id="go">スタート</button>
+  </section>
+
+  <section id="play" class="hide">
+    <div class="pips" id="pips"></div>
+    <div class="ticket" id="tk">
+      <div class="thead"><span id="qno">第1問</span><span class="time" id="clock">0:00.0</span></div>
+      <div class="row" id="row"></div>
+      <div class="goal">= <b>10</b> ?</div>
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="acts">
+      <button class="btn" id="clr">消す</button>
+      <button class="btn" id="none">解なし</button>
+      <button class="btn pri" id="ok" disabled>回答する</button>
+    </div>
+    <p class="hint">キーボード：+ − * / で入力、← → で移動、Backspaceで消去、Enterで回答、Nで解なし</p>
+  </section>
+
+  <section id="res" class="hide">
+    <div class="score">
+      <div><span>正解数</span><b id="sc">0/10</b></div>
+      <div><span>回答時間</span><b id="tt">0:00.0</b></div>
+    </div>
+    <p class="best" id="best"></p>
+    <div class="list" id="list"></div>
+    <button class="btn pri big" id="again">もう一度チャレンジ</button>
+  </section>
+</main>
+<script>
+{
+const OPS=['+','-','*','/'],SYM={'+':'+','-':'−','*':'×','/':'÷'};
+const SIZES=[4,4,4,4,4,4,4,3,5,4];
+const $=id=>document.getElementById(id);
+
+// 分数演算（誤差なし）
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+const fr=(n,d)=>{if(d<0){n=-n;d=-d}const k=gcd(n,d)||1;return[n/k,d/k]};
+const F={'+':(x,y)=>fr(x[0]*y[1]+y[0]*x[1],x[1]*y[1]),'-':(x,y)=>fr(x[0]*y[1]-y[0]*x[1],x[1]*y[1]),
+  '*':(x,y)=>fr(x[0]*y[0],x[1]*y[1]),'/':(x,y)=>y[0]===0?null:fr(x[0]*y[1],x[1]*y[0])};
+function calc(ds,ops){
+  const terms=[],sign=[];let cur=[ds[0],1];
+  for(let i=0;i<ops.length;i++){
+    const v=[ds[i+1],1],o=ops[i];
+    if(o==='*'||o==='/'){cur=F[o](cur,v);if(!cur)return null}
+    else{terms.push(cur);sign.push(o);cur=v}
+  }
+  terms.push(cur);
+  let r=terms[0];for(let j=0;j<sign.length;j++)r=F[sign[j]](r,terms[j+1]);
+  return r;
+}
+function combos(k){let a=[[]];for(let i=0;i<k;i++)a=a.flatMap(c=>OPS.map(o=>[...c,o]));return a}
+const is10=r=>r&&r[0]===10&&r[1]===1;
+const sols=ds=>combos(ds.length-1).filter(o=>is10(calc(ds,o)));
+function make(n){
+  const want=Math.random()<0.7;
+  for(let t=0;t<5000;t++){
+    const ds=Array.from({length:n},()=>Math.floor(Math.random()*10));
+    const s=sols(ds);
+    if((s.length>0)===want)return{ds,sols:s};
+  }
+  const ds=Array.from({length:n},()=>Math.floor(Math.random()*10));return{ds,sols:sols(ds)};
+}
+const fmtT=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
+const fmtV=r=>!r?'計算できない（0で割っている）':r[1]===1?String(r[0]):r[0]+'/'+r[1];
+const expr=(ds,ops)=>ds.map((d,i)=>i?SYM[ops[i-1]]+' '+d:d).join(' ');
+
+let qs=[],idx=0,slot=0,t0=0,q0=0,timer=0;
+
+$('keys').innerHTML=OPS.map(o=>`<button class="key" data-op="${o}" aria-label="${SYM[o]}">${SYM[o]}</button>`).join('');
+$('pips').innerHTML='<i></i>'.repeat(10);
+
+function start(){
+  qs=SIZES.map(n=>({...make(n),ops:Array(n-1).fill(null),ans:null,t:0}));
+  idx=0;t0=performance.now();
+  $('start').classList.add('hide');$('res').classList.add('hide');$('play').classList.remove('hide');
+  clearInterval(timer);timer=setInterval(()=>{$('clock').textContent=fmtT(performance.now()-t0)},100);
+  show();
+}
+function show(){
+  const q=qs[idx];slot=0;q0=performance.now();
+  $('qno').textContent=`第${idx+1}問 / 10　数字${q.ds.length}つ`;
+  [...$('pips').children].forEach((p,i)=>p.className=i<idx?'done':i===idx?'now':'');
+  const tk=$('tk');tk.classList.remove('anim');void tk.offsetWidth;tk.classList.add('anim');
+  draw();
+}
+function draw(){
+  const q=qs[idx],row=$('row');
+  row.className='row'+(q.ds.length===5?' n5':'');
+  row.innerHTML=q.ds.map((d,i)=>(i?`<button class="slot${q.ops[i-1]?' f':''}${slot===i-1?' on':''}" data-s="${i-1}" aria-label="${i}番目の演算子">${q.ops[i-1]?SYM[q.ops[i-1]]:''}</button>`:'')+`<span class="d">${d}</span>`).join('');
+  $('ok').disabled=q.ops.some(o=>!o);
+}
+function put(o){
+  const q=qs[idx];q.ops[slot]=o;
+  const nx=q.ops.findIndex((v,i)=>!v&&i>slot),first=q.ops.indexOf(null);
+  slot=nx>=0?nx:first>=0?first:slot;
+  draw();
+}
+function clr(){
+  const q=qs[idx];
+  if(q.ops[slot])q.ops[slot]=null;
+  else{const last=q.ops.map((v,i)=>v?i:-1).filter(i=>i>=0).pop();if(last!=null){q.ops[last]=null;slot=last}}
+  draw();
+}
+function answer(kind){
+  const q=qs[idx];
+  if(kind==='ops'&&q.ops.some(o=>!o))return;
+  q.ans=kind==='none'?'none':[...q.ops];
+  q.t=performance.now()-q0;
+  if(++idx<10)show();else finish();
+}
+function finish(){
+  clearInterval(timer);
+  const total=performance.now()-t0;
+  let n=0;
+  $('list').innerHTML=qs.map((q,i)=>{
+    const solvable=q.sols.length>0;
+    let mine,ok;
+    if(q.ans==='none'){mine='解なし';ok=!solvable}
+    else{const r=calc(q.ds,q.ans);mine=`${expr(q.ds,q.ans)} = ${fmtV(r)}`;ok=is10(r)}
+    if(ok)n++;
+    const model=solvable?`${expr(q.ds,q.sols[0])} = 10`+(q.sols.length>1?`（ほか${q.sols.length-1}通り）`:''):'解なし';
+    return `<div class="it${ok?'':' x'}"><span class="q">Q${i+1}</span><span class="ds">${q.ds.join('')}</span><span class="mk">${ok?'○ 正解':'× 不正解'}<br><span class="t">${fmtT(q.t)}</span></span>
+      <p><small>あなた</small><span class="ex">${mine}</span></p>
+      <p><small>${solvable?'正解例':'正解'}</small><span class="ex">${model}</span></p></div>`;
+  }).join('');
+  $('sc').textContent=`${n}/10`;$('tt').textContent=fmtT(total);
+  let msg='';
+  try{
+    const b=JSON.parse(localStorage.getItem('make10best')||'null');
+    if(!b||n>b.n||(n===b.n&&total<b.t)){localStorage.setItem('make10best',JSON.stringify({n,t:total}));msg=b?'自己ベスト更新！':'初回記録を保存しました。'}
+    else msg=`自己ベスト：${b.n}/10・${fmtT(b.t)}`;
+  }catch(e){}
+  $('best').textContent=msg;
+  $('play').classList.add('hide');$('res').classList.remove('hide');
+  window.scrollTo({top:0});
+}
+
+$('go').onclick=start;$('again').onclick=start;
+$('keys').onclick=e=>{const b=e.target.closest('[data-op]');if(b)put(b.dataset.op)};
+$('row').onclick=e=>{const b=e.target.closest('[data-s]');if(b){slot=+b.dataset.s;draw()}};
+$('clr').onclick=clr;$('none').onclick=()=>answer('none');$('ok').onclick=()=>answer('ops');
+document.addEventListener('keydown',e=>{
+  if($('play').classList.contains('hide')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key,map={'+':'+','-':'-','*':'*','x':'*','X':'*','/':'/'},q=qs[idx];
+  if(map[k]){put(map[k]);e.preventDefault()}
+  else if(k==='ArrowLeft'){slot=Math.max(0,slot-1);draw()}
+  else if(k==='ArrowRight'){slot=Math.min(q.ops.length-1,slot+1);draw()}
+  else if(k==='Backspace'||k==='Delete'){clr();e.preventDefault()}
+  else if(k==='Enter'&&!e.target.closest('button')){answer('ops');e.preventDefault()}
+  else if(k==='n'||k==='N')answer('none');
+});
+}
+</script>
+</body>
+</html>

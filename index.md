@@ -24,6 +24,7 @@ title: アプリ倉庫
 * [インクリメンタル](/incr/dist/)
 * [避けゲー](/survivor/)
 * [ピンボール](/pinball/)
+* [Make 10](/make10/)
 
 ## 教材
 
