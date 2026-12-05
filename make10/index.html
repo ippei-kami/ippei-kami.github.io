@@ -101,7 +101,7 @@ h1 b{color:var(--acc)}
         <li>0〜9の数字が並びます。<b>順番の入れ替えはできません。</b></li>
         <li>数字の間に <b>＋ − × ÷</b> を選んで10を作ります。× ÷ が先に計算されます。</li>
         <li>どうやっても10にならないときは「<b>解なし</b>」を選びます。</li>
-        <li><b>速く答えるほど高得点</b>なります。<b>間違えると減点</b>です。</li>
+        <li><b>速く答えるほど高得点</b>（最大250点）になります。間違えると減点です。</li>
         <li>途中で正誤は出ません。10問終わったら答え合わせと得点を発表します。</li>
       </ul>
     </div>
@@ -169,7 +169,7 @@ function make(n){
   const ds=Array.from({length:n},()=>Math.floor(Math.random()*10));return{ds,sols:sols(ds)};
 }
 const secs=ms=>Math.round(ms/100)/10;
-const pts=ms=>Math.max(1,Math.round(1000/Math.max(5,secs(ms)))/10);
+const pts=ms=>Math.max(1,Math.round(1000/Math.max(4,secs(ms)))/10);
 const sgn=v=>(v<0?'−':'')+Math.abs(v).toFixed(1);
 const fmtT=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
 const fmtV=r=>!r?'計算できない（0で割っている）':r[1]===1?String(r[0]):r[0]+'/'+r[1];
