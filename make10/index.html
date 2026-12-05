@@ -9,13 +9,14 @@
 <title>Make 10 チャレンジ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#eef3f6,#0f1a22);--ink:light-dark(#13232f,#e6eef3);--mute:light-dark(#566b78,#93a8b5);
   --line:light-dark(#8fb5cc,#3d6680);
   --acc:#ff6a13;--acc-ink:#fff;--ok:light-dark(#127a4a,#4fd08f);--ng:light-dark(#c62d2d,#ff7a7a);
-  --card:light-dark(#ffffff,#152430)}
+  --card:light-dark(#ffffff,#152430);
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -27,18 +28,19 @@ h1 b{color:var(--acc)}
 .sub{color:var(--mute);margin:.4em 0 0}
 .hide{display:none!important}
 .ticket{position:relative;background:var(--card);border-radius:14px;padding:18px clamp(14px,4vw,30px) 20px;box-shadow:0 10px 24px -14px #0006;margin:22px 0}
-.thead{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);position:relative;font-weight:700}
-.thead .time{font-family:"DotGothic16",monospace;font-size:17px;color:var(--ink);white-space:nowrap}
-.row{display:flex;align-items:center;justify-content:center;gap:clamp(2px,1.2vw,10px);margin:18px 0 8px;position:relative}
-.d{font-family:"DotGothic16",monospace;font-size:clamp(46px,13vw,84px);line-height:1;width:.8em;text-align:center}
-.n5 .d{font-size:clamp(38px,10vw,76px);width:.75em}
-.slot{width:clamp(40px,11vw,58px);height:clamp(40px,11vw,58px);border-radius:50%;border:2px dashed var(--line);background:var(--bg);
+.thead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap;font-size:14px;color:var(--mute);position:relative;font-weight:700}
+.thead .time{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:17px;color:var(--ink);white-space:nowrap}
+.ticket{container-type:inline-size}
+.row{--df:min(13cqi,84px);--ss:min(10.5cqi,58px);--gf:min(8cqi,40px);
+  height:min(13cqi,84px);display:flex;align-items:center;justify-content:center;gap:min(1.2cqi,10px);margin:18px 0 10px;position:relative}
+.row.n5{--df:min(10cqi,72px);--ss:min(8.6cqi,52px);--gf:min(6.4cqi,34px);gap:min(.9cqi,8px)}
+.d{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;font-size:var(--df);line-height:1;width:.66em;text-align:center}
+.slot{width:var(--ss);height:var(--ss);border-radius:50%;border:2px dashed var(--line);background:var(--bg);
   font-size:clamp(22px,6vw,30px);font-weight:900;display:grid;place-items:center;padding:0;flex:none;transition:transform .15s}
-.n5 .slot{width:clamp(38px,9.5vw,56px);height:clamp(38px,9.5vw,56px)}
 .slot.f{border-style:solid;border-color:var(--ink);background:var(--card)}
 .slot.on{border-color:var(--acc);border-style:solid;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent);transform:scale(1.06)}
-.goal{text-align:center;font-family:"DotGothic16",monospace;font-size:22px;position:relative;color:var(--mute)}
-.goal b{color:var(--ink);font-size:30px}
+.goal{font-family:var(--mono);font-size:var(--gf);line-height:1;color:var(--mute);white-space:nowrap;flex:none;margin-left:min(1cqi,8px);display:flex;align-items:baseline;gap:.08em}
+.goal b{color:var(--ink);font-weight:800;font-size:1.2em}
 /* 進行 */
 .pips{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:18px}
 .pips i{height:8px;border-radius:4px;background:var(--line);opacity:.35}
@@ -47,7 +49,7 @@ h1 b{color:var(--acc)}
 .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .key{height:clamp(64px,16vw,84px);border-radius:14px;border:0;background:var(--card);font-size:clamp(30px,8vw,40px);font-weight:900;box-shadow:0 3px 0 var(--line)}
 .key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
-.acts{display:grid;grid-template-columns:1fr 1.2fr 1.6fr;gap:10px;margin-top:12px}
+.acts{display:grid;grid-template-columns:1fr 1.2fr 1.6fr;gap:10px;margin-top:clamp(28px,6vw,40px);padding-top:clamp(16px,3vw,22px);border-top:2px dashed color-mix(in srgb,var(--line) 50%,transparent)}
 .btn{min-height:56px;border-radius:14px;border:2px solid var(--ink);background:transparent;font-size:17px;font-weight:700;padding:8px 10px}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
@@ -57,21 +59,24 @@ h1 b{color:var(--acc)}
 .rules ol{margin:0;padding-left:1.3em}.rules li{margin:.25em 0}
 .big{width:100%;min-height:64px;font-size:20px}
 /* 結果 */
-.score{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
-.score div{background:var(--card);border-radius:14px;padding:14px 18px}
-.score span{display:block;color:var(--mute);font-size:14px;font-weight:700}
-.score b{font-family:"DotGothic16",monospace;font-size:clamp(38px,10vw,56px);line-height:1.1;white-space:nowrap}
-.best{color:var(--mute);font-size:14px;margin:-8px 0 14px}
-.list{display:grid;gap:10px;margin-bottom:20px}
-.it{background:var(--card);border-radius:12px;padding:12px 16px;border-left:6px solid var(--ok);display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:start}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 14px}
+.score .pt{grid-column:1/3}.score i{font-style:normal}.score .pt b{color:var(--acc)}.score .pt b small{font-size:.4em;color:var(--mute);margin-left:.15em}
+.score div{background:var(--card);border-radius:12px;padding:8px 14px}
+.score span{display:block;color:var(--mute);font-size:13px;font-weight:700}
+.score b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(28px,6vw,46px);line-height:1.15;white-space:nowrap}
+.best{color:var(--mute);font-size:14px;margin:0 0 12px}
+.list{display:grid;gap:6px;margin-bottom:20px}
+.it{background:var(--card);border-radius:10px;padding:7px 12px;border-left:5px solid var(--ok);display:grid;grid-template-columns:2.6em 1fr auto;gap:0 10px;align-items:center;font-size:14px;line-height:1.45}
 .it.x{border-left-color:var(--ng)}
-.it .q{font-weight:900;font-size:15px;grid-row:span 3;width:2.2em}
-.it .mk{font-weight:900;font-size:15px;white-space:nowrap;color:var(--ok);text-align:right;line-height:1.3}.it.x .mk{color:var(--ng)}
-.it .ds{font-family:"DotGothic16",monospace;font-size:24px;letter-spacing:.15em}
-.it .t{font-family:"DotGothic16",monospace;color:var(--mute);white-space:nowrap}
-.it p{margin:0;font-size:15px;grid-column:2/4}
-.it p small{color:var(--mute);font-weight:700;margin-right:.5em}
-.ex{font-family:"DotGothic16",monospace;font-size:17px}
+.it .q{font-weight:900;white-space:nowrap;color:var(--ok)}.it.x .q{color:var(--ng)}
+.it .ex{font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.06em}
+.it .ds{letter-spacing:.08em}
+.it .r{grid-row:span 2;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.3}
+.it .p{display:block;font-weight:800}.it.x .p{color:var(--mute)}
+.it .t{display:block;color:var(--mute);font-size:12px}
+.it .m{grid-column:2;color:var(--mute);font-family:var(--mono);font-size:13px;letter-spacing:.05em}
+.it .m .o{white-space:nowrap;margin:0 0 0 .6em;font-weight:400}
+.it .m small{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;margin-right:.4em}
 @keyframes punch{from{transform:translateX(18px);opacity:0}to{transform:none;opacity:1}}
 .anim{animation:punch .25s ease-out}
 @media(prefers-reduced-motion:reduce){.anim{animation:none}.slot{transition:none}}
@@ -88,16 +93,16 @@ h1 b{color:var(--acc)}
   <section id="start">
     <div class="ticket">
       <div class="thead"><span>見本</span><span>全10問</span></div>
-      <div class="row"><span class="d">1</span><span class="slot f">+</span><span class="d">2</span><span class="slot f">+</span><span class="d">3</span><span class="slot f">+</span><span class="d">4</span></div>
-      <div class="goal">= <b>10</b></div>
+      <div class="row"><span class="d">1</span><span class="slot f">+</span><span class="d">2</span><span class="slot f">+</span><span class="d">3</span><span class="slot f">+</span><span class="d">4</span><span class="goal">=<b>10</b></span></div>
     </div>
     <div class="rules">
       <ol>
         <li>0〜9の数字が並びます。<b>順番の入れ替えはできません。</b></li>
         <li>数字の間に <b>＋ − × ÷</b> を選んで10を作ります（× ÷ が先に計算されます）。</li>
         <li>どうやっても10にならないときは「<b>解なし</b>」を選びます。</li>
-        <li>通常は数字4つ。<b>8問目は3つ、9問目は5つ</b>です。</li>
-        <li>途中で正誤は出ません。10問終わったら答え合わせと回答時間を発表します。</li>
+        <li>通常は数字4つ。<b>9問目は3つ、10問目は5つ</b>です。</li>
+        <li>得点は正解した問題ごとに <b>100 ÷ 回答秒数</b>（小数第一位まで）。<b>5秒以内は最高の20点</b>、正解すれば最低1点、不正解は0点です。</li>
+        <li>途中で正誤は出ません。10問終わったら答え合わせと得点を発表します。</li>
       </ol>
     </div>
     <button class="btn pri big" id="go">スタート</button>
@@ -108,7 +113,6 @@ h1 b{color:var(--acc)}
     <div class="ticket" id="tk">
       <div class="thead"><span id="qno">第1問</span><span class="time" id="clock">0:00.0</span></div>
       <div class="row" id="row"></div>
-      <div class="goal">= <b>10</b> ?</div>
     </div>
     <div class="keys" id="keys"></div>
     <div class="acts">
@@ -121,6 +125,7 @@ h1 b{color:var(--acc)}
 
   <section id="res" class="hide">
     <div class="score">
+      <div class="pt"><span>得点</span><b><i id="pt">0.0</i><small>点</small></b></div>
       <div><span>正解数</span><b id="sc">0/10</b></div>
       <div><span>回答時間</span><b id="tt">0:00.0</b></div>
     </div>
@@ -132,7 +137,7 @@ h1 b{color:var(--acc)}
 <script>
 {
 const OPS=['+','-','*','/'],SYM={'+':'+','-':'−','*':'×','/':'÷'};
-const SIZES=[4,4,4,4,4,4,4,3,5,4];
+const SIZES=[4,4,4,4,4,4,4,4,3,5];
 const $=id=>document.getElementById(id);
 
 // 分数演算（誤差なし）
@@ -163,9 +168,11 @@ function make(n){
   }
   const ds=Array.from({length:n},()=>Math.floor(Math.random()*10));return{ds,sols:sols(ds)};
 }
+const secs=ms=>Math.round(ms/100)/10;
+const pts=ms=>Math.max(1,Math.round(1000/Math.max(5,secs(ms)))/10);
 const fmtT=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
 const fmtV=r=>!r?'計算できない（0で割っている）':r[1]===1?String(r[0]):r[0]+'/'+r[1];
-const expr=(ds,ops)=>ds.map((d,i)=>i?SYM[ops[i-1]]+' '+d:d).join(' ');
+const expr=(ds,ops)=>ds.map((d,i)=>i?SYM[ops[i-1]]+d:d).join('');
 
 let qs=[],idx=0,slot=0,t0=0,q0=0,timer=0;
 
@@ -189,7 +196,7 @@ function show(){
 function draw(){
   const q=qs[idx],row=$('row');
   row.className='row'+(q.ds.length===5?' n5':'');
-  row.innerHTML=q.ds.map((d,i)=>(i?`<button class="slot${q.ops[i-1]?' f':''}${slot===i-1?' on':''}" data-s="${i-1}" aria-label="${i}番目の演算子">${q.ops[i-1]?SYM[q.ops[i-1]]:''}</button>`:'')+`<span class="d">${d}</span>`).join('');
+  row.innerHTML=q.ds.map((d,i)=>(i?`<button class="slot${q.ops[i-1]?' f':''}${slot===i-1?' on':''}" data-s="${i-1}" aria-label="${i}番目の演算子">${q.ops[i-1]?SYM[q.ops[i-1]]:''}</button>`:'')+`<span class="d">${d}</span>`).join('')+'<span class="goal">=<b>10</b>?</span>';
   $('ok').disabled=q.ops.some(o=>!o);
 }
 function put(o){
@@ -214,31 +221,31 @@ function answer(kind){
 function finish(){
   clearInterval(timer);
   const total=performance.now()-t0;
-  let n=0;
+  let n=0,P=0;
   $('list').innerHTML=qs.map((q,i)=>{
     const solvable=q.sols.length>0;
     let mine,ok;
-    if(q.ans==='none'){mine='解なし';ok=!solvable}
-    else{const r=calc(q.ds,q.ans);mine=`${expr(q.ds,q.ans)} = ${fmtV(r)}`;ok=is10(r)}
-    if(ok)n++;
-    const model=solvable?`${expr(q.ds,q.sols[0])} = 10`+(q.sols.length>1?`（ほか${q.sols.length-1}通り）`:''):'解なし';
-    return `<div class="it${ok?'':' x'}"><span class="q">Q${i+1}</span><span class="ds">${q.ds.join('')}</span><span class="mk">${ok?'○ 正解':'× 不正解'}<br><span class="t">${fmtT(q.t)}</span></span>
-      <p><small>あなた</small><span class="ex">${mine}</span></p>
-      <p><small>${solvable?'正解例':'正解'}</small><span class="ex">${model}</span></p></div>`;
+    if(q.ans==='none'){mine=`<span class="ds">${q.ds.join('')}</span> → 解なし`;ok=!solvable}
+    else{const r=calc(q.ds,q.ans);mine=`${expr(q.ds,q.ans)}=${fmtV(r)}`;ok=is10(r)}
+    const pt=ok?pts(q.t):0;if(ok){n++;P+=pt}
+    const model=solvable?`${expr(q.ds,q.sols[0])}=10`+(q.sols.length>1?`<small class="o">ほか${q.sols.length-1}通り</small>`:''):'解なし';
+    return `<div class="it${ok?'':' x'}"><span class="q">${ok?'○':'×'}Q${i+1}</span><span class="ex">${mine}</span><span class="r"><span class="p">${pt.toFixed(1)}点</span><span class="t">${fmtT(q.t)}</span></span>${ok?'':`<span class="m"><small>${solvable?'正解例':'正解'}</small>${model}</span>`}</div>`;
   }).join('');
-  $('sc').textContent=`${n}/10`;$('tt').textContent=fmtT(total);
+  P=Math.round(P*10)/10;
+  $('pt').textContent=P.toFixed(1);$('sc').textContent=`${n}/10`;$('tt').textContent=fmtT(total);
   let msg='';
   try{
-    const b=JSON.parse(localStorage.getItem('make10best')||'null');
-    if(!b||n>b.n||(n===b.n&&total<b.t)){localStorage.setItem('make10best',JSON.stringify({n,t:total}));msg=b?'自己ベスト更新！':'初回記録を保存しました。'}
-    else msg=`自己ベスト：${b.n}/10・${fmtT(b.t)}`;
+    const b=JSON.parse(localStorage.getItem('make10score')||'null');
+    if(!b||P>b.p||(P===b.p&&total<b.t)){localStorage.setItem('make10score',JSON.stringify({p:P,n,t:total}));msg=b?'自己ベスト更新！':'初回記録を保存しました。'}
+    else msg=`自己ベスト：${b.p.toFixed(1)}点（${b.n}/10・${fmtT(b.t)}）`;
   }catch(e){}
   $('best').textContent=msg;
   $('play').classList.add('hide');$('res').classList.remove('hide');
   window.scrollTo({top:0});
 }
 
-$('go').onclick=start;$('again').onclick=start;
+$('go').onclick=start;
+$('again').onclick=()=>{$('res').classList.add('hide');$('start').classList.remove('hide');window.scrollTo({top:0})};
 $('keys').onclick=e=>{const b=e.target.closest('[data-op]');if(b)put(b.dataset.op)};
 $('row').onclick=e=>{const b=e.target.closest('[data-s]');if(b){slot=+b.dataset.s;draw()}};
 $('clr').onclick=clr;$('none').onclick=()=>answer('none');$('ok').onclick=()=>answer('ops');
