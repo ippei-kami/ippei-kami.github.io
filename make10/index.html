@@ -36,7 +36,7 @@ h1 b{color:var(--acc)}
 .row.n5{--df:min(10cqi,72px);--ss:min(8.6cqi,52px);--gf:min(6.4cqi,34px);gap:min(.9cqi,8px)}
 .d{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;font-size:var(--df);line-height:1;width:.66em;text-align:center}
 .slot{width:var(--ss);height:var(--ss);border-radius:50%;border:2px dashed var(--line);background:var(--bg);
-  font-size:clamp(22px,6vw,30px);font-weight:900;display:grid;place-items:center;padding:0;flex:none;transition:transform .15s}
+  font-family:var(--mono);font-size:calc(var(--ss) * .78);line-height:1;font-weight:800;display:grid;place-items:center;padding:0;flex:none;transition:transform .15s}
 .slot.f{border-style:solid;border-color:var(--ink);background:var(--card)}
 .slot.on{border-color:var(--acc);border-style:solid;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent);transform:scale(1.06)}
 .goal{font-family:var(--mono);font-size:var(--gf);line-height:1;color:var(--mute);white-space:nowrap;flex:none;margin-left:min(1cqi,8px);display:flex;align-items:baseline;gap:.08em}
@@ -47,7 +47,7 @@ h1 b{color:var(--acc)}
 .pips i.done{background:var(--ink);opacity:.8}.pips i.now{background:var(--acc);opacity:1}
 /* キー */
 .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.key{height:clamp(64px,16vw,84px);border-radius:14px;border:0;background:var(--card);font-size:clamp(30px,8vw,40px);font-weight:900;box-shadow:0 3px 0 var(--line)}
+.key{height:clamp(64px,16vw,84px);border-radius:14px;border:0;background:var(--card);font-family:var(--mono);font-size:clamp(38px,10vw,52px);line-height:1;font-weight:800;box-shadow:0 3px 0 var(--line)}
 .key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .acts{display:grid;grid-template-columns:1fr 1.2fr 1.6fr;gap:10px;margin-top:clamp(28px,6vw,40px);padding-top:clamp(16px,3vw,22px);border-top:2px dashed color-mix(in srgb,var(--line) 50%,transparent)}
 .btn{min-height:56px;border-radius:14px;border:2px solid var(--ink);background:transparent;font-size:17px;font-weight:700;padding:8px 10px}
@@ -56,7 +56,7 @@ h1 b{color:var(--acc)}
 .hint{color:var(--mute);font-size:13px;margin:14px 0 0;text-align:center}
 /* スタート */
 .rules{background:var(--card);border-radius:14px;padding:16px 20px;margin:0 0 18px}
-.rules ol{margin:0;padding-left:1.3em}.rules li{margin:.25em 0}
+.rules ul{margin:0;padding-left:1.3em}.rules li{margin:.25em 0}
 .big{width:100%;min-height:64px;font-size:20px}
 /* 結果 */
 .score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 14px}
@@ -72,7 +72,8 @@ h1 b{color:var(--acc)}
 .it .ex{font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.06em}
 .it .ds{letter-spacing:.08em}
 .it .r{grid-row:span 2;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.3}
-.it .p{display:block;font-weight:800}.it.x .p{color:var(--mute)}
+.it .p{display:block;font-weight:800;color:var(--ok)}.it.x .p{color:var(--ng)}
+.score .pt b.neg{color:var(--ng)}
 .it .t{display:block;color:var(--mute);font-size:12px}
 .it .m{grid-column:2;color:var(--mute);font-family:var(--mono);font-size:13px;letter-spacing:.05em}
 .it .m .o{white-space:nowrap;margin:0 0 0 .6em;font-weight:400}
@@ -96,14 +97,13 @@ h1 b{color:var(--acc)}
       <div class="row"><span class="d">1</span><span class="slot f">+</span><span class="d">2</span><span class="slot f">+</span><span class="d">3</span><span class="slot f">+</span><span class="d">4</span><span class="goal">=<b>10</b></span></div>
     </div>
     <div class="rules">
-      <ol>
+      <ul>
         <li>0〜9の数字が並びます。<b>順番の入れ替えはできません。</b></li>
-        <li>数字の間に <b>＋ − × ÷</b> を選んで10を作ります（× ÷ が先に計算されます）。</li>
+        <li>数字の間に <b>＋ − × ÷</b> を選んで10を作ります。× ÷ が先に計算されます。</li>
         <li>どうやっても10にならないときは「<b>解なし</b>」を選びます。</li>
-        <li>通常は数字4つ。<b>9問目は3つ、10問目は5つ</b>です。</li>
-        <li>得点は正解した問題ごとに <b>100 ÷ 回答秒数</b>（小数第一位まで）。<b>5秒以内は最高の20点</b>、正解すれば最低1点、不正解は0点です。</li>
+        <li><b>速く答えるほど高得点</b>なります。<b>間違えると減点</b>です。</li>
         <li>途中で正誤は出ません。10問終わったら答え合わせと得点を発表します。</li>
-      </ol>
+      </ul>
     </div>
     <button class="btn pri big" id="go">スタート</button>
   </section>
@@ -170,6 +170,7 @@ function make(n){
 }
 const secs=ms=>Math.round(ms/100)/10;
 const pts=ms=>Math.max(1,Math.round(1000/Math.max(5,secs(ms)))/10);
+const sgn=v=>(v<0?'−':'')+Math.abs(v).toFixed(1);
 const fmtT=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
 const fmtV=r=>!r?'計算できない（0で割っている）':r[1]===1?String(r[0]):r[0]+'/'+r[1];
 const expr=(ds,ops)=>ds.map((d,i)=>i?SYM[ops[i-1]]+d:d).join('');
@@ -227,17 +228,17 @@ function finish(){
     let mine,ok;
     if(q.ans==='none'){mine=`<span class="ds">${q.ds.join('')}</span> → 解なし`;ok=!solvable}
     else{const r=calc(q.ds,q.ans);mine=`${expr(q.ds,q.ans)}=${fmtV(r)}`;ok=is10(r)}
-    const pt=ok?pts(q.t):0;if(ok){n++;P+=pt}
+    const pt=ok?pts(q.t):-pts(q.t);if(ok)n++;P+=pt;
     const model=solvable?`${expr(q.ds,q.sols[0])}=10`+(q.sols.length>1?`<small class="o">ほか${q.sols.length-1}通り</small>`:''):'解なし';
-    return `<div class="it${ok?'':' x'}"><span class="q">${ok?'○':'×'}Q${i+1}</span><span class="ex">${mine}</span><span class="r"><span class="p">${pt.toFixed(1)}点</span><span class="t">${fmtT(q.t)}</span></span>${ok?'':`<span class="m"><small>${solvable?'正解例':'正解'}</small>${model}</span>`}</div>`;
+    return `<div class="it${ok?'':' x'}"><span class="q">${ok?'○':'×'}Q${i+1}</span><span class="ex">${mine}</span><span class="r"><span class="p">${pt>0?'+':''}${sgn(pt)}点</span><span class="t">${fmtT(q.t)}</span></span>${ok?'':`<span class="m"><small>${solvable?'正解例':'正解'}</small>${model}</span>`}</div>`;
   }).join('');
   P=Math.round(P*10)/10;
-  $('pt').textContent=P.toFixed(1);$('sc').textContent=`${n}/10`;$('tt').textContent=fmtT(total);
+  $('pt').textContent=sgn(P);$('pt').parentNode.classList.toggle('neg',P<0);$('sc').textContent=`${n}/10`;$('tt').textContent=fmtT(total);
   let msg='';
   try{
-    const b=JSON.parse(localStorage.getItem('make10score')||'null');
-    if(!b||P>b.p||(P===b.p&&total<b.t)){localStorage.setItem('make10score',JSON.stringify({p:P,n,t:total}));msg=b?'自己ベスト更新！':'初回記録を保存しました。'}
-    else msg=`自己ベスト：${b.p.toFixed(1)}点（${b.n}/10・${fmtT(b.t)}）`;
+    const b=JSON.parse(localStorage.getItem('make10score2')||'null');
+    if(!b||P>b.p||(P===b.p&&total<b.t)){localStorage.setItem('make10score2',JSON.stringify({p:P,n,t:total}));msg=b?'自己ベスト更新！':'初回記録を保存しました。'}
+    else msg=`自己ベスト：${sgn(b.p)}点（${b.n}/10・${fmtT(b.t)}）`;
   }catch(e){}
   $('best').textContent=msg;
   $('play').classList.add('hide');$('res').classList.remove('hide');
