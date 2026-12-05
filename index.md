@@ -21,10 +21,10 @@ title: アプリ倉庫
 
 ## ゲーム
 * [縦シュー](/tate/)
+* [Make 10](/make10/)
 * [インクリメンタル](/incr/dist/)
 * [避けゲー](/survivor/)
 * [ピンボール](/pinball/)
-* [Make 10](/make10/)
 
 ## 教材
 
