@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>うそつきしりとり</title>
+<meta name="description" content="ボットは時々、存在しない言葉をでっちあげる。嘘を見破れば勝ちのしりとりゲーム。">
+<link rel="icon" href="data:,">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4H7RPSBWNE"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-4H7RPSBWNE');</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--y:#ffd51f;--y2:#f2b705;--ink:#17130a;--paper:#fffdf4;--red:#d4143c;--mute:#5f5638}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--y);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400;line-height:1.15;margin:0}
+button{font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;color:inherit;min-height:48px;padding:10px 18px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+.wrap{max-width:760px;margin:0 auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px 4px}
+header h1{font-size:24px}header p{margin:0;font-weight:900;font-variant-numeric:tabular-nums}
+#stage{position:relative;overflow:hidden;transition:background .5s}
+#stage .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:end;gap:12px;position:relative;padding-bottom:22px}
+#stage::after{content:"";position:absolute;inset:auto 0 0;height:22px;background:var(--ink)}
+#bot{width:100%;max-width:140px;display:block;justify-self:center;position:relative;z-index:1}
+#bot .gl{animation:gl 2.6s infinite ease-in-out;transform-box:fill-box;transform-origin:center}#bot .g2{animation-delay:1.3s}
+@keyframes gl{50%{transform:scale(.2);opacity:.3}}
+.think #bot .eyes{transform:translateY(-5px)}
+#bot .win,#bot .lose{display:none}.botlose #bot .lose,.botwin #bot .win{display:inline}.botlose #bot .norm,.botwin #bot .norm{display:none}
+#card{background:var(--paper);border:3px solid var(--ink);border-radius:6px;padding:12px 14px 14px;margin:4px 0 14px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:7px 7px 0 var(--y2)}
+#card p{margin:0;font-weight:700;font-size:14px;color:var(--mute)}
+#word{font-size:clamp(22px,6.4vw,40px);overflow-wrap:anywhere;word-break:keep-all}
+#word.long{font-size:clamp(18px,4.9vw,31px)}
+#read{min-height:1.6em;overflow-wrap:anywhere}
+.pop{animation:pop .28s ease-out}@keyframes pop{from{transform:translateY(14px) rotate(-2deg)}}
+.hold #stage,.hold{background:#5b0819}.hold header{color:#fff}
+.hold #bot{animation:shake .12s infinite}@keyframes shake{50%{transform:translateX(3px)}}
+</style>
+<header><div class="wrap"><h1>うそつきしりとり</h1><p id="turn"></p></div></header>
+<section id="stage" aria-label="ボットの単語"><div class="wrap">
+<svg id="bot" viewBox="0 0 200 236" role="img" aria-label="四角く透きとおったボット">
+<g stroke="#17130a" stroke-width="6" stroke-linejoin="round">
+<path d="M52 34H92V74H52Z" fill="#fff3f0"/><path d="M52 34L66 20H106L92 34Z" fill="#fff"/><path d="M92 34L106 20V60L92 74Z" fill="#f0a9a6"/>
+<path d="M28 100L60 66H184L152 100Z" fill="#fff"/><path d="M152 100L184 66V190L152 224Z" fill="#f0a9a6"/><path d="M28 100H152V224H28Z" fill="#ffdcd7"/>
+</g>
+<path d="M66 91L78 77H146L132 91Z" fill="none" stroke="#f0a9a6" stroke-width="4" stroke-linejoin="round"/>
+<path d="M31 221V103H92Z" fill="#fff3f0"/><path d="M42 134V114H62" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#17130a" stroke-width="5" stroke-linejoin="round"><path d="M140 190H174V224H140Z" fill="#fff3f0"/><path d="M140 190L152 178H186L174 190Z" fill="#fff"/><path d="M174 190L186 178V212L174 224Z" fill="#f0a9a6"/></g>
+<g fill="#fff"><path class="gl" d="M170 26L174 38L186 42L174 46L170 58L166 46L154 42L166 38Z"/><path class="gl g2" d="M22 56L25 64L33 67L25 70L22 78L19 70L11 67L19 64Z"/></g>
+<g transform="translate(-14 -8)"><g class="eyes"><circle cx="76" cy="158" r="17" fill="#fff" stroke="#17130a" stroke-width="5"/><circle cx="124" cy="158" r="17" fill="#fff" stroke="#17130a" stroke-width="5"/>
+<g class="norm"><circle cx="80" cy="158" r="7"/><circle cx="128" cy="158" r="7"/></g>
+<g class="win"><path d="M66 162Q76 146 86 162M114 162Q124 146 134 162" fill="none" stroke="#17130a" stroke-width="6" stroke-linecap="round"/></g>
+<g class="lose"><path d="M69 151L83 165M83 151L69 165M117 151L131 165M131 151L117 165" stroke="#17130a" stroke-width="6" stroke-linecap="round"/></g></g>
+<path class="norm" d="M84 192Q104 202 122 188" fill="none" stroke="#17130a" stroke-width="6" stroke-linecap="round"/>
+<path class="win" d="M76 184H124Q120 210 100 210T76 184Z" fill="#fff" stroke="#17130a" stroke-width="5" stroke-linejoin="round"/>
+<ellipse class="lose" cx="100" cy="197" rx="10" ry="12" fill="#17130a"/></g>
+<path class="lose" d="M112 100L104 114L118 122L110 134" fill="none" stroke="#17130a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<div id="card" aria-live="polite"><p id="say">ボットとしりとり</p><div id="word" class="big">見破れるか</div><p id="read"></p></div>
+</div></section>
+
+<style>
+main{background:var(--paper);min-height:60vh;padding-block:20px 48px}
+#start h2{margin-bottom:14px}#start h3{font-size:16px;font-weight:900;margin:24px 0 0}#start ol{padding-left:1.4em;margin:8px 0 0}#start li{margin-bottom:8px}
+#start h2,#end h2{font-size:clamp(24px,6.6vw,36px)}
+fieldset{border:0;padding:0;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:10px}legend{font-weight:900;margin-bottom:8px;padding:0}
+fieldset label{flex:1 1 130px;display:flex;align-items:center;gap:8px;min-height:48px;border:2px solid var(--ink);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
+fieldset label:has(:checked){background:var(--y)}input[type=radio]{accent-color:var(--ink);width:18px;height:18px;margin:0}
+.go{width:100%;background:var(--ink);color:var(--y);font-size:18px;min-height:56px}
+#rec{color:var(--mute);font-size:14px;margin:12px 0 0}#rec:empty{display:none}
+#play form{display:flex;gap:8px}
+#in{flex:1;font-family:inherit;font-weight:700;font-size:18px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:10px;padding:10px 12px;height:54px}
+#play form button{background:var(--ink);color:var(--y);flex:none;height:54px}
+#msg{min-height:1.6em;margin:8px 0;font-weight:700;font-size:15px}#msg.bad{color:var(--red)}
+#self{margin:0 0 12px;width:100%}
+#doubt{position:relative;overflow:hidden;width:100%;min-height:76px;background:var(--red);color:#fff;border-color:var(--ink);border-width:3px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#doubt i{position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left}
+#doubt span{position:relative;display:block}#doubt .big{font-size:26px}#doubt small{font-size:14px;font-weight:700}
+.hold #doubt i{transform:scaleX(1);transition:transform 1.2s linear}
+#time{height:10px;border:2px solid var(--ink);border-radius:5px;overflow:hidden;margin-bottom:12px}#time b{display:block;height:100%;background:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row button{flex:1 1 130px}
+#log h3{font-size:16px;font-weight:900;margin:28px 0 6px}
+#tally{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;padding:0;list-style:none}#tally li{background:var(--y);border-radius:6px;padding:3px 10px;font-weight:700;font-size:15px}
+#hist{list-style:none;margin:0;padding:0}#hist li{border-top:1px solid #d9d0ae;padding:9px 0;display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:8px;overflow-wrap:anywhere}
+#hist small{font-size:13px;color:var(--mute);padding-top:2px}#hist b{font-weight:700}#hist .n{display:block;font-size:14px;font-weight:500;color:var(--mute)}
+#hist .fake b{color:var(--red)}
+#why{margin:10px 0 0;font-size:17px}#verdict{border:3px solid var(--ink);border-radius:6px;padding:12px 14px;margin:16px 0 0;background:var(--y)}
+#verdict b{font-size:19px;overflow-wrap:anywhere}#verdict p{margin:4px 0 0}
+#who{margin:14px 0 0;font-weight:700}
+footer{font-size:13px;color:var(--mute);margin-top:32px}
+</style>
+<main><div class="wrap">
+<section id="start"><h2>ボットの嘘を見破れ</h2>
+<fieldset><legend>1手の持ち時間</legend><label><input type="radio" name="t" id="t0" value="0" checked>無制限</label><label><input type="radio" name="t" id="t30" value="30">30秒</label></fieldset>
+<button class="go" id="go">はじめる</button><p id="rec"></p>
+<h3>ルール</h3>
+<ol><li>ボットの言葉から始まる<b>しりとり</b>。あなたは名詞で返す。</li>
+<li>ボットは時々、<b>存在しない言葉</b>をでっちあげる。</li>
+<li>嘘だと思ったら<b>「うそつき！」を長押し</b>。当たれば勝ち、外れたら即負け。</li>
+<li>「ン」で終わる言葉、まったく同じ言葉の繰り返し、降参も負け。</li><li>同じ読みは1回だけ。別の言葉でも読みが同じなら出し直し。</li></ol></section>
+
+<section id="play" hidden><div id="time" hidden><b></b></div>
+<form id="f"><input id="in" aria-label="しりとりの言葉" placeholder="しりとりで返す" autocomplete="off" autocapitalize="off" enterkeyhint="send" maxlength="30"><button id="send">返す</button></form>
+<p id="msg" role="status"></p><button id="self" type="button" hidden></button>
+<button id="doubt" type="button"><i></i><span class="big">うそつき！</span><span><small>長押しで宣言。外れたら即負け</small></span></button>
+<div class="row"><button id="give" type="button">降参する</button></div></section>
+
+<section id="end" hidden><h2 id="res"></h2><p id="why"></p><div id="verdict"></div><p id="who">ボットの正体は、塩化ナトリウム。つまり塩の結晶でした。</p>
+<div class="row"><button class="go" id="again">もう一度</button><button id="copy">結果をコピー</button></div></section>
+
+<section id="log" hidden><div id="tbox"><h3>ボットに渡した文字</h3><ul id="tally"></ul></div><h3 id="hh">これまでの流れ</h3><ol id="hist"></ol></section>
+<footer>プレイヤー用の辞書は IPADIC（奈良先端科学技術大学院大学）の名詞データをもとに作成し、日常語を追加しています。</footer>
+</div></main>
+
+<script>
+// ===== ボットの実在単語 =====
+// 元素: 読み=表記 / 原子番号 / 記号 / 解説
+const ELEMENTS = `ヘリウム,2,He,風船や飛行船に使われる軽い気体
+リチウム,3,Li,スマホの電池でおなじみの最も軽い金属
+ベリリウム,4,Be,エメラルドの成分になる軽い金属
+ナトリウム,11,Na,食塩の成分。炎は黄色になる
+マグネシウム,12,Mg,燃えるとまぶしい白い光を出す
+アルミニウム,13,Al,1円玉やアルミ缶の金属
+カリウム,19,K,バナナに多いことで有名。炎は紫色
+カルシウム,20,Ca,骨や歯の主成分
+スカンジウム,21,Sc,名前の由来はスカンジナビア
+バナジウム,23,V,工具用の鋼を強くする金属
+クロム,24,Cr,ステンレス鋼をさびにくくする金属
+ガリウム,31,Ga,約30℃で溶けるので手のひらで液体になる
+ゲルマニウム,32,Ge,初期のトランジスタに使われた半導体
+ルビジウム,37,Rb,原子時計に使われる金属
+ストロンチウム,38,Sr,花火の赤色のもと
+イットリウム,39,Y,スウェーデンのイッテルビー村が由来
+ジルコニウム,40,Zr,原子炉の燃料を包む管に使われる
+テクネチウム,43,Tc,人工的に作られた最初の元素
+ルテニウム,44,Ru,ハードディスクなどに使われる貴金属
+ロジウム,45,Rh,銀色のめっきに使われる貴金属
+パラジウム,46,Pd,排ガス浄化の触媒になる貴金属
+カドミウム,48,Cd,ニカド電池の「カド」
+インジウム,49,In,液晶画面の透明な電極に使われる
+セシウム,55,Cs,「1秒」の定義に使われる元素
+バリウム,56,Ba,化合物の硫酸バリウムは胃の検査に使われる
+セリウム,58,Ce,ライターの火打ち石に含まれる
+プラセオジム,59,Pr,黄色の顔料や磁石に使われるレアアース
+ネオジム,60,Nd,最強クラスの永久磁石の材料
+プロメチウム,61,Pm,プロメテウスが由来の放射性元素
+サマリウム,62,Sm,熱に強いサマリウムコバルト磁石の材料
+ユウロピウム,63,Eu,ヨーロッパが由来。蛍光体に使われる
+ガドリニウム,64,Gd,室温付近で磁石にくっつくレアアース
+テルビウム,65,Tb,緑色の蛍光体に使われる
+ジスプロシウム,66,Dy,名前の意味は「近づきがたい」
+ホルミウム,67,Ho,ストックホルムのラテン語名が由来
+エルビウム,68,Er,光ファイバーの信号増幅に使われる
+ツリウム,69,Tm,北の果ての伝説の地トゥーレが由来
+イッテルビウム,70,Yb,これもイッテルビー村が由来
+ルテチウム,71,Lu,パリの古い名前ルテティアが由来
+ハフニウム,72,Hf,コペンハーゲンのラテン語名が由来
+レニウム,75,Re,ライン川が由来。ジェットエンジンに使われる
+オスミウム,76,Os,最も密度が高い金属
+イリジウム,77,Ir,点火プラグにも使われる硬い金属
+タリウム,81,Tl,名前の由来は「緑の小枝」
+ポロニウム,84,Po,キュリー夫人の祖国ポーランドが由来
+フランシウム,87,Fr,フランスが由来の放射性元素
+ラジウム,88,Ra,キュリー夫妻が発見した放射性元素
+アクチニウム,89,Ac,アクチノイドの名前のもと
+トリウム,90,Th,北欧神話の雷神トールが由来
+プロトアクチニウム,91,Pa,壊れるとアクチニウムになる
+ネプツニウム,93,Np,海王星ネプチューンが由来
+プルトニウム,94,Pu,冥王星プルートが由来
+アメリシウム,95,Am,アメリカが由来
+キュリウム,96,Cm,キュリー夫妻が由来
+バークリウム,97,Bk,カリフォルニア州バークレーが由来
+カリホルニウム,98,Cf,カリフォルニアが由来
+アインスタイニウム,99,Es,アインシュタインが由来
+フェルミウム,100,Fm,物理学者フェルミが由来
+メンデレビウム,101,Md,周期表のメンデレーエフが由来
+ノーベリウム,102,No,ノーベル賞のノーベルが由来
+ローレンシウム,103,Lr,物理学者ローレンスが由来
+ラザホージウム,104,Rf,物理学者ラザフォードが由来
+ドブニウム,105,Db,ロシアの研究都市ドゥブナが由来
+シーボーギウム,106,Sg,化学者シーボーグが由来
+ボーリウム,107,Bh,物理学者ボーアが由来
+ハッシウム,108,Hs,ドイツのヘッセン州が由来
+マイトネリウム,109,Mt,物理学者マイトナーが由来
+ダームスタチウム,110,Ds,ドイツの都市ダルムシュタットが由来
+レントゲニウム,111,Rg,X線のレントゲンが由来
+コペルニシウム,112,Cn,地動説のコペルニクスが由来
+ニホニウム,113,Nh,日本の理化学研究所が発見した元素
+フレロビウム,114,Fl,物理学者フリョロフの名を冠した研究所が由来
+モスコビウム,115,Mc,モスクワ州が由来
+リバモリウム,116,Lv,アメリカのリバモアにある研究所が由来`;
+
+// 陽イオン: 表記 → [式, 価数]
+const CAT = {ナトリウム:['Na',1],カリウム:['K',1],リチウム:['Li',1],セシウム:['Cs',1],ルビジウム:['Rb',1],アンモニウム:['NH4',1],カルシウム:['Ca',2],マグネシウム:['Mg',2],バリウム:['Ba',2],ストロンチウム:['Sr',2],ベリリウム:['Be',2],カドミウム:['Cd',2],パラジウム:['Pd',2],アルミニウム:['Al',3],クロム:['Cr',3],イットリウム:['Y',3],ネオジム:['Nd',3],ガリウム:['Ga',3],インジウム:['In',3],セリウム:['Ce',3],ゲルマニウム:['Ge',4],ジルコニウム:['Zr',4],ハフニウム:['Hf',4]};
+// 陰イオン: 表記,読み,式,価数,実在を確認した相手
+const SALTS = `塩化,エンカ,Cl,1,ナトリウム カリウム カルシウム マグネシウム バリウム リチウム アルミニウム アンモニウム ストロンチウム セシウム ルビジウム ベリリウム パラジウム カドミウム クロム
+酸化,サンカ,O,2,カルシウム マグネシウム アルミニウム バリウム リチウム ベリリウム クロム ゲルマニウム イットリウム ネオジム ジルコニウム ガリウム インジウム ハフニウム
+水酸化,スイサンカ,OH,1,ナトリウム カリウム カルシウム マグネシウム バリウム リチウム アルミニウム セシウム ストロンチウム
+硫化,リュウカ,S,2,ナトリウム カリウム カルシウム バリウム カドミウム
+硫酸,リュウサン,SO4,2,ナトリウム カリウム カルシウム マグネシウム バリウム アルミニウム アンモニウム リチウム ストロンチウム
+炭酸,タンサン,CO3,2,ナトリウム カリウム カルシウム マグネシウム バリウム リチウム アンモニウム ストロンチウム
+硝酸,ショウサン,NO3,1,ナトリウム カリウム カルシウム マグネシウム バリウム アンモニウム ストロンチウム セリウム
+臭化,シュウカ,Br,1,ナトリウム カリウム カルシウム マグネシウム リチウム アンモニウム
+ヨウ化,ヨウカ,I,1,ナトリウム カリウム リチウム セシウム アンモニウム
+フッ化,フッカ,F,1,ナトリウム カリウム カルシウム マグネシウム リチウム バリウム アルミニウム セシウム アンモニウム
+窒化,チッカ,N,3,アルミニウム ガリウム リチウム インジウム クロム
+リン酸,リンサン,PO4,3,ナトリウム カリウム カルシウム マグネシウム リチウム アルミニウム
+酢酸,サクサン,CH3COO,1,ナトリウム カリウム カルシウム マグネシウム アンモニウム
+過塩素酸,カエンソサン,ClO4,1,ナトリウム カリウム アンモニウム マグネシウム
+塩素酸,エンソサン,ClO3,1,ナトリウム カリウム
+ヨウ素酸,ヨウソサン,IO3,1,ナトリウム カリウム
+シアン化,シアンカ,CN,1,ナトリウム カリウム
+重クロム酸,ジュウクロムサン,Cr2O7,2,ナトリウム カリウム アンモニウム
+クロム酸,クロムサン,CrO4,2,ナトリウム カリウム
+シュウ酸,シュウサン,C2O4,2,ナトリウム カリウム カルシウム アンモニウム
+次亜塩素酸,ジアエンソサン,ClO,1,ナトリウム カルシウム
+チタン酸,チタンサン,TiO3,2,バリウム ストロンチウム カルシウム
+チオ硫酸,チオリュウサン,S2O3,2,ナトリウム カリウム アンモニウム
+チオシアン酸,チオシアンサン,SCN,1,ナトリウム カリウム アンモニウム
+ギ酸,ギサン,HCOO,1,ナトリウム カリウム カルシウム アンモニウム
+亜硝酸,アショウサン,NO2,1,ナトリウム カリウム
+亜硫酸,アリュウサン,SO3,2,ナトリウム カリウム
+水素化,スイソカ,H,1,ナトリウム リチウム カルシウム
+モリブデン酸,モリブデンサン,MoO4,2,ナトリウム カルシウム
+タングステン酸,タングステンサン,WO4,2,ナトリウム カルシウム
+ペルオキソ二硫酸,ペルオキソニリュウサン,S2O8,2,アンモニウム カリウム ナトリウム
+プロピオン酸,プロピオンサン,CH3CH2COO,1,ナトリウム カルシウム
+ジルコン酸,ジルコンサン,ZrO3,2,バリウム カルシウム`;
+const POLY = /^(OH|SO4|CO3|NO3|PO4|CH3COO|ClO4?|ClO3|IO3|CN|HCOO|SCN|NO2|SO3|CH3CH2COO|S2O3|C2O4)$/;
+
+// 個別: 表記,読み,解説
+const OTHERS = `アスコルビン酸ナトリウム,アスコルビンサンナトリウム,ビタミンCのナトリウム塩。食品の酸化防止剤
+アルギン酸ナトリウム,アルギンサンナトリウム,海藻由来のぬめり成分。人工イクラの材料
+安息香酸ナトリウム,アンソクコウサンナトリウム,清涼飲料水などの保存料
+アジ化ナトリウム,アジカナトリウム,昔のエアバッグのガス発生剤
+ウラン酸ナトリウム,ウランサンナトリウム,ウランを含む黄色い化合物
+ウンウントリウム,ウンウントリウム,113番元素ニホニウムの正式名称が決まるまでの仮の名前
+ウンウンクアジウム,ウンウンクアジウム,114番元素フレロビウムの昔の仮の名前
+ウンウンペンチウム,ウンウンペンチウム,115番元素モスコビウムの昔の仮の名前
+エリソルビン酸ナトリウム,エリソルビンサンナトリウム,ハムなどに使われる酸化防止剤
+オレイン酸ナトリウム,オレインサンナトリウム,石けんの成分
+オレイン酸カリウム,オレインサンカリウム,液体石けんの成分
+オクタン酸ナトリウム,オクタンサンナトリウム,炭素8個の脂肪酸のナトリウム塩
+オルトケイ酸ナトリウム,オルトケイサンナトリウム,金属の洗浄に使われる強アルカリの物質
+カゼインナトリウム,カゼインナトリウム,牛乳のタンパク質から作る食品用の乳化剤
+過マンガン酸カリウム,カマンガンサンカリウム,濃い赤紫色の強い酸化剤
+過酸化バリウム,カサンカバリウム,花火や酸化剤に使われる
+過酸化ナトリウム,カサンカナトリウム,水と反応して酸素を出す
+吉草酸ナトリウム,キッソウサンナトリウム,カノコソウにちなむ吉草酸のナトリウム塩
+キサントゲン酸カリウム,キサントゲンサンカリウム,鉱石をより分ける浮遊選鉱に使われる
+クエン酸ナトリウム,クエンサンナトリウム,食品の酸味を整える調味成分
+クエン酸カルシウム,クエンサンカルシウム,カルシウム補給のサプリメントに使われる
+クエン酸カリウム,クエンサンカリウム,食品や医薬品に使われる塩
+ケイ酸ナトリウム,ケイサンナトリウム,水に溶かすと「水ガラス」になる
+ケイ酸カルシウム,ケイサンカルシウム,耐火性の建築材料「ケイカル板」の主成分
+ケイ酸アルミニウム,ケイサンアルミニウム,粘土や陶磁器に関わる成分
+コハク酸ナトリウム,コハクサンナトリウム,貝のうま味のもと
+コバルト酸リチウム,コバルトサンリチウム,リチウムイオン電池の正極の材料
+コンドロイチン硫酸ナトリウム,コンドロイチンリュウサンナトリウム,目薬などに使われる成分
+コール酸ナトリウム,コールサンナトリウム,胆汁に含まれるコール酸のナトリウム塩
+サリチル酸ナトリウム,サリチルサンナトリウム,解熱鎮痛に使われた歴史のある物質
+サッカリンナトリウム,サッカリンナトリウム,砂糖の数百倍甘い人工甘味料
+酒石酸カリウムナトリウム,シュセキサンカリウムナトリウム,別名ロッシェル塩。押すと電気が出る結晶
+ステアリン酸マグネシウム,ステアリンサンマグネシウム,錠剤を型から外れやすくする成分
+ステアリン酸カルシウム,ステアリンサンカルシウム,プラスチックの加工を助ける物質
+水素化ホウ素ナトリウム,スイソカホウソナトリウム,有機化学で使う定番の還元剤
+水素化アルミニウムリチウム,スイソカアルミニウムリチウム,とても強い還元剤
+セレン化カドミウム,セレンカカドミウム,量子ドットの材料になる半導体
+セレン酸ナトリウム,セレンサンナトリウム,セレンを含む塩
+ソルビン酸カリウム,ソルビンサンカリウム,かまぼこやチーズの保存料
+ソルビン酸カルシウム,ソルビンサンカルシウム,保存料として知られる塩
+炭化カルシウム,タンカカルシウム,別名カーバイド。水をかけるとアセチレンが出る
+炭化アルミニウム,タンカアルミニウム,水と反応してメタンを出す
+炭酸水素ナトリウム,タンサンスイソナトリウム,つまり重曹。ふくらし粉の主役
+タンタル酸リチウム,タンタルサンリチウム,スマホの電波フィルターに使われる結晶
+テルル化カドミウム,テルルカカドミウム,薄膜太陽電池の材料
+トリポリリン酸ナトリウム,トリポリリンサンナトリウム,食品や洗剤に使われるリン酸塩
+トリフルオロ酢酸ナトリウム,トリフルオロサクサンナトリウム,フッ素を含む酢酸の塩
+ナトリウムアマルガム,ナトリウムアマルガム,ナトリウムと水銀の合金
+ニクロム,ニクロム,電熱線でおなじみ。ニッケルとクロムの合金
+ニオブ酸リチウム,ニオブサンリチウム,光通信の変調器に使われる結晶
+乳酸カルシウム,ニュウサンカルシウム,食品のカルシウム強化に使われる
+乳酸ナトリウム,ニュウサンナトリウム,肌の保湿や食品に使われる
+ノナン酸ナトリウム,ノナンサンナトリウム,炭素9個の脂肪酸のナトリウム塩
+馬尿酸ナトリウム,バニョウサンナトリウム,名前は馬の尿から見つかったことが由来
+バルプロ酸ナトリウム,バルプロサンナトリウム,医薬品として使われる物質
+バナジン酸アンモニウム,バナジンサンアンモニウム,バナジウムを含む化合物。触媒の原料
+パルミチン酸ナトリウム,パルミチンサンナトリウム,固形石けんの成分
+パントテン酸カルシウム,パントテンサンカルシウム,ビタミンB5のカルシウム塩
+ヒアルロン酸ナトリウム,ヒアルロンサンナトリウム,化粧水や目薬の保湿成分
+ヒ化ガリウム,ヒカガリウム,高速な電子部品やLEDに使う半導体
+ヒ化インジウム,ヒカインジウム,赤外線センサーに使う半導体
+ビスマス酸ナトリウム,ビスマスサンナトリウム,マンガンの検出に使う強い酸化剤
+ピロリン酸ナトリウム,ピロリンサンナトリウム,食品のかんすいなどに使われる
+ピルビン酸ナトリウム,ピルビンサンナトリウム,細胞の培養液に加える成分
+ピコリン酸クロム,ピコリンサンクロム,サプリメントに使われるクロム化合物
+フェロシアン化カリウム,フェロシアンカカリウム,別名「黄血塩」。紺青の原料
+フェリシアン化カリウム,フェリシアンカカリウム,別名「赤血塩」。青写真に使われた
+ブチルリチウム,ブチルリチウム,有機合成で使う。空気に触れると発火しやすい
+ペクチン酸ナトリウム,ペクチンサンナトリウム,果物のペクチンに由来する塩
+ヘキサフルオロリン酸リチウム,ヘキサフルオロリンサンリチウム,リチウムイオン電池の電解質
+ヘパリンナトリウム,ヘパリンナトリウム,血液を固まりにくくする医薬品
+ヘキサメタリン酸ナトリウム,ヘキサメタリンサンナトリウム,水を軟らかくする処理剤
+ホウ酸ナトリウム,ホウサンナトリウム,スライム作りのホウ砂の仲間
+ホウ酸カルシウム,ホウサンカルシウム,ガラスや難燃剤に使われる
+ポリアクリル酸ナトリウム,ポリアクリルサンナトリウム,紙おむつの水を吸う粉
+ポリ塩化アルミニウム,ポリエンカアルミニウム,浄水場で濁りを固める薬品
+ポリリン酸ナトリウム,ポリリンサンナトリウム,食品加工に使われるリン酸塩
+マンガン酸カリウム,マンガンサンカリウム,濃い緑色の化合物
+マンガン酸リチウム,マンガンサンリチウム,リチウムイオン電池の正極の材料
+マロン酸ナトリウム,マロンサンナトリウム,栗ではなくリンゴ由来の名を持つ酸の塩
+ミリスチン酸ナトリウム,ミリスチンサンナトリウム,石けんの成分。ナツメグが名前の由来
+ミリスチン酸マグネシウム,ミリスチンサンマグネシウム,化粧品の粉体に使われる
+無水硫酸ナトリウム,ムスイリュウサンナトリウム,実験で水分を取り除く乾燥剤
+無水炭酸ナトリウム,ムスイタンサンナトリウム,水を含まない炭酸ナトリウム
+無水塩化カルシウム,ムスイエンカカルシウム,水分を吸い取る乾燥剤
+メタケイ酸ナトリウム,メタケイサンナトリウム,洗浄剤に使われるアルカリ性の物質
+メタリン酸ナトリウム,メタリンサンナトリウム,食品添加物にもなるリン酸塩
+メタホウ酸ナトリウム,メタホウサンナトリウム,ホウ素を含む塩
+モノフルオロリン酸ナトリウム,モノフルオロリンサンナトリウム,歯みがき粉のフッ素成分
+モリブデン酸アンモニウム,モリブデンサンアンモニウム,リン酸の検出に使う試薬
+ヤシ油脂肪酸カリウム,ヤシユシボウサンカリウム,ヤシ油から作る液体石けんの成分
+ヤシ油脂肪酸ナトリウム,ヤシユシボウサンナトリウム,ヤシ油から作る固形石けんの成分
+有機ゲルマニウム,ユウキゲルマニウム,炭素と結びついたゲルマニウム化合物の総称
+ラウリン酸ナトリウム,ラウリンサンナトリウム,泡立ちのよい石けんの成分
+ラウリル硫酸ナトリウム,ラウリルリュウサンナトリウム,シャンプーなどに使われる界面活性剤
+リンゴ酸ナトリウム,リンゴサンナトリウム,塩味がする調味成分
+ルテニウム酸ストロンチウム,ルテニウムサンストロンチウム,超伝導で有名な酸化物
+レブリン酸カルシウム,レブリンサンカルシウム,カルシウム補給に使われた塩
+ロダン化カリウム,ロダンカカリウム,チオシアン酸カリウムの別名。鉄と反応して血のような赤になる
+ワルファリンカリウム,ワルファリンカリウム,納豆と一緒にとれないことで有名な医薬品
+ワルファリンナトリウム,ワルファリンナトリウム,血液を固まりにくくする医薬品
+グルタミン酸ナトリウム,グルタミンサンナトリウム,昆布のうま味。うま味調味料の主成分
+グルコン酸カルシウム,グルコンサンカルシウム,カルシウム補給に使われる
+グルコン酸ナトリウム,グルコンサンナトリウム,洗浄剤やコンクリートに使われる
+ゲルマン酸ナトリウム,ゲルマンサンナトリウム,ゲルマニウムを含む塩
+五酸化バナジウム,ゴサンカバナジウム,硫酸を作るときの触媒
+五フッ化バナジウム,ゴフッカバナジウム,バナジウムとフッ素の化合物
+第二リン酸カルシウム,ダイニリンサンカルシウム,リン酸水素カルシウムの別名
+第三リン酸カルシウム,ダイサンリンサンカルシウム,粉が固まるのを防ぐ食品添加物
+デヒドロ酢酸ナトリウム,デヒドロサクサンナトリウム,バターなどに使われる保存料
+デオキシコール酸ナトリウム,デオキシコールサンナトリウム,細胞の膜を溶かす実験試薬
+ドデシル硫酸ナトリウム,ドデシルリュウサンナトリウム,略してSDS。タンパク質の実験に使う
+ドデシルベンゼンスルホン酸ナトリウム,ドデシルベンゼンスルホンサンナトリウム,洗濯洗剤の代表的な成分`;
+
+const sub = s => s.replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function formula(cat, an, av) {
+  const [c, cv] = CAT[cat], g = gcd(cv, av), nc = av / g, na = cv / g;
+  const part = (x, n, poly) => n > 1 ? (poly ? `(${x})` : x) + n : x;
+  const C = part(c, nc, c === 'NH4'), A = part(an, na, POLY.test(an));
+  return sub(/COO$/.test(an) ? A + C : C + A);
+}
+const REAL = []; // {w:表記, r:読み, n:解説}
+const ELEMENT_NAMES = new Set();
+for (const l of ELEMENTS.split('\n')) { const [w, z, s, n] = l.split(','); ELEMENT_NAMES.add(w); REAL.push({ w, r: w, n: `原子番号${z}の元素（${s}）。${n}` }); }
+for (const l of SALTS.split('\n')) {
+  const [a, ar, f, v, cs] = l.split(',');
+  for (const c of cs.split(' ')) REAL.push({ w: a + c, r: ar + c, n: `化学式は ${formula(c, f, +v)}。実在する化合物` });
+}
+for (const l of OTHERS.split('\n')) { const [w, r, n] = l.split(','); REAL.push({ w, r, n }); }
+
+// ===== 架空の元素（118種の元素に含まれない名前） =====
+const FAKE = `アズメリウム アグラニウム アンブリウム イスカリウム イルメジウム イベルニウム ウルバニウム ウェストリウム ウルグニウム エストラニウム エルドリウム エゼルニウム オルタニウム オベリウム オストラジウム カルドニウム カスカジウム カンブリウム キプリウム キルギニウム キャロジウム クリプチウム クスコニウム クレタジウム ケルトニウム ケプラジウム ケンブリウム コペリウム コルビジウム コンゴニウム サハリウム サルトニウム サバンニウム シベリウム シラクシウム シャンバリウム スカルニウム スウェジウム ステラジウム セルビニウム セイロニウム セネガリウム ソフィニウム ソレントニウム ソマリウム タスマニウム タルタニウム タヒチウム チベチウム チリニウム チェスニウム ツンドリウム ツバルニウム ツェルニウム テヘラニウム テルミジウム テムジウム トルマニウム トスカニウム トンガリウム ナポリウム ナイロビウム ナルビジウム ニカラジウム ニルギリウム ニューベリウム ネパリウム ネルソニウム ネバジウム ノルマニウム ノアリウム ノバスコチウム ハンガリウム ハバニウム ハドリウム ヒマラジウム ヒスパニウム ヒルベリウム フィヨルジウム フィンランジウム フロリジウム ヘルシニウム ヘブリジウム ヘスペリウム ホノリウム ホンジュリウム ホライジウム マケドニウム マラカニウム マデイリウム ミラニウム ミケニウム ミルトニウム ムガリウム ムルタニウム ムスカジウム メキシウム メルビニウム メソポタミウム モンゴリウム モロキウム モナコニウム ヤルタニウム ヤクーチウム ヤンゴニウム ユーコニウム ユトランジウム ユカタニウム ヨルダニウム ヨークシウム ヨハネシウム ラトビウム ラプラジウム ラオシウム リスボニウム リビエリウム リグリウム ルソニウム ルクソリウム ルーマニウム レバノニウム レイキャビウム レムリウム ロアニウム ロードシウム ロンバルジウム ワルソニウム ワイオミウム ワシントニウム ガーナニウム ガンジウム ガラパジウム ギリシウム ギアナジウム ギルベリウム グリーンランジウム グアテマリウム グレナジウム ゲルニカジウム ゲントリウム ゲッチンゲニウム ゴビニウム ゴランジウム ゴアニウム ジャマイシウム ジブチウム ジェノビウム ダブリニウム ダルマチウム ダカリウム デンマルキウム デカニウム デトロイチウム ドナウニウム ドレスジウム ドミニカニウム バルセロニウム バイカリウム バスクニウム ビルマニウム ビルバオニウム ビアリウム ブラジリウム ブルネニウム ブータニウム ベトナミウム ベネチウム ベルリニウム ボリビウム ボスニウム ボルネオニウム パナミウム パタゴニウム パレルミウム ピレニウム ピサニウム ピョートリウム プラハニウム プロバンシウム プーケチウム ペルビウム ペナンジウム ペキニウム ポーランジウム ポンペイウム ポルトニウム ザルツブルギウム ザンビウム ザグレビウム ゼーランジウム ゼノビウム ゼブリウム ズールニウム ズデーテニウム ズーリキウム ヌーシャテリウム ヌビニウム ヌアクショチウム`.split(' ');
+
+// ===== プレイヤー用「ム」辞書（読み/表記/表記…） =====
+// 基本部分は IPADIC の名詞から抽出し、日常語を追加
+const MU = `ムイ/無位/無為 ムイギ/無意義 ムイシキ/無意識 ムイソン/無医村 ムイチモツ/無一物 ムイチモン/無一文 ムイミ/無意味 ムイン/無韻 ムエキ/無益 ムエン/無援/無煙/無縁/無鉛 ムエンザン/無演算 ムエンタン/無煙炭 ムエンボトケ/無縁仏 ムオン/無音 ムカイ/向い/向かい/無界/迎い ムカイアワセ/向い合せ ムカイカゼ/向い風/向かい風 ムカイガワ/向かい側 ムカイビ/向い火 ムカウノサト/無何有の郷 ムカエ/迎え ムカエイレ/迎え入れ ムカエザケ/迎え酒 ムカエビ/迎え火 ムカゴ/零余子 ムカシ/昔 ムカシカタギ/昔かたぎ/昔気質 ムカシガタリ/昔語り ムカシツセキニン/無過失責任 ムカシナジミ/昔なじみ/昔馴染 ムカシバナシ/むかし話/昔ばなし/昔話 ムカッパラ/むかっ腹 ムカデ/百足/蜈蚣 ムカバキ/行縢 ムカムカ ムカン/無冠/無官 ムカンカク/無感覚 ムカンガエ/無考え ムカンケイ/無関係 ムカンシン/無関心 ムガ/無我 ムガイ/無害/無涯/無蓋 ムガク/無学 ムガムチュウ/無我夢中 ムキ/向き/無季/無期/無機 ムキオク/無記憶 ムキゲン/無期限 ムキシツ/無機質 ムキズ/無傷/無疵 ムキダシ/むき出し/剥き出し ムキドウ/無軌道 ムキブツ/無機物 ムキミ/むき身/剥き身 ムキムキ/向き向き ムキメイ/無記名 ムキュウ/無休/無窮/無給 ムキリョク/無気力 ムキン/無菌 ムギ/麦 ムギアキ/麦秋 ムギウチ/麦打ち ムギカラシナイ ムギコ/麦粉 ムギコガシ/麦焦がし/麦焦し ムギサク/麦作 ムギチャ/麦茶 ムギバタケ/麦畑 ムギフミ/麦踏み ムギブエ/麦笛 ムギメシ/麦めし/麦飯 ムギユ/麦湯 ムギョウ/無業 ムギョウシャ/無業者 ムギワラ/麦わら/麦ワラ/麦藁 ムギワラトンボ/麦藁蜻蛉 ムギワラボウシ/麦わら帽子 ムク/尨/椋/無垢 ムクイ/報い ムクイヌ/尨/尨犬 ムクゲ/むく毛/尨毛/木槿 ムクチ/無口 ムクドリ/椋鳥 ムクノキ/むくの木/椋の木/椋木 ムクミ/浮腫 ムクロ/躯/骸 ムクロジ/無患子 ムグラ/葎 ムグラモチ/土竜 ムケ/向け ムケイ/無形/無稽 ムケイカク/無計画 ムケツ/無欠/無缺/無血 ムゲ/無下/無碍/無礙 ムゲイ/無芸 ムゲイタイショク/無芸大食 ムゲツ/無月 ムゲン/夢幻/無間/無限 ムコ/壻/婿/無辜/聟 ムコイリ/婿入り ムコウ/向う/向こう/無効/無向 ムコウイキ/向う意気 ムコウガワ/向う側 ムコウキズ/向う傷/向う疵 ムコウギシ/向う岸/向こう岸 ムコウズネ/向う脛 ムコウヅケ/向う付け ムコウヅチ/向う槌/向う鎚 ムコウハチマキ/向う鉢巻 ムコウミズ/向う見ず ムコガネ/婿がね ムコトリ/婿取り ムコヨウシ/婿養子 ムコン/無根 ムゴシ/無腰 ムゴン/無言 ムサイ/無才 ムサク/無策 ムサクイ/無作為 ムササビ ムサシ/六指 ムサベツ/無差別 ムサン/無産/霧散 ムザイ/無罪 ムザツ/無雑 ムザン/無惨/無慙/無残 ムシ/無死/無私/無視/虫 ムシオクリ/虫送り ムシオサエ/虫押え ムシガシ/蒸菓子 ムシガレイ/虫鰈 ムシキ/蒸し器/蒸器 ムシクイ/虫くい/虫食い ムシクダシ/虫下し ムシグスリ/虫薬 ムシケ/虫気 ムシケラ/虫けら/虫螻 ムシケン/無試験/虫拳 ムシズ/虫ず/虫酸 ムシズシ/蒸しずし/蒸し鮨/蒸寿司 ムシナベ/蒸しなべ/蒸し鍋/蒸鍋 ムシノイキ/虫の息 ムシバ/むし歯/虫歯/齲歯 ムシバラ/虫腹 ムシブロ/蒸しぶろ/蒸し風呂/蒸風呂 ムシヘン/虫へん/虫偏 ムシボシ/虫干/虫干し ムシムシュウ/無始無終 ムシメガネ/虫めがね/虫眼鏡 ムシモノ/蒸しもの/蒸し物/蒸物 ムシャ/武者 ムシャブリ/武者振り ムシャブルイ/武者震い ムシヤキ/蒸し焼き/蒸焼 ムシュ/無主 ムシュウ/無臭 ムシュク/無宿 ムシュミ/無趣味 ムショウ/無償/無性 ムショク/無職/無色 ムショゾク/無所属 ムシヨケ/虫除け ムシロ/筵/蓆 ムシロバタ/筵旗/蓆旗 ムシン/無心/無神 ムシンケイ/無神経 ムジ/無地 ムジカク/無自覚 ムジコ/無事故 ムジツ/無実 ムジナ/狢/貉 ムジヒ/無慈悲 ムジャキ/無邪気 ムジュウ/無住 ムジュウリョク/無重力 ムジュン/矛盾 ムジョウ/無上/無常/無情 ムジョウケン/無条件 ムジルシ/無印 ムジン/無人/無尽 ムジンゾウ/無尽蔵 ムジントウ/無人島 ムジーク ムスイ/無水 ムスウ/無数 ムスコ/息子 ムスビ/結び ムスビカタ/結び方 ムスビツキ/結び付き ムスビノカミ/結びの神 ムスビメ/結び目 ムスメ/娘 ムスメゴコロ/娘心 ムスメシ/娘師 ムセイオン/無声音 ムセイゲン/無制限 ムセイフ/無政府 ムセイブツ/無生物 ムセイラン/無精卵 ムセキ/無籍 ムセキニン/無責任 ムセッソウ/無節操 ムセン/無線/無銭 ムゼイ/無税 ムソウ/夢想/無双/無想 ムソウマド/無双窓 ムソジ/六十路 ムゾウサ/無造作 ムタイ/無体 ムタイブツ/無体物 ムダ/徒/無駄 ムダアシ/徒足/無駄足 ムダイ/無代/無題 ムダグイ/徒食/無駄食い ムダグチ/徒口/無駄口 ムダジニ/むだ死に ムダヅカイ/徒遣い/無駄遣い ムダバナ/徒花/無駄花 ムダバナシ/むだ話/徒話 ムダボネ/徒骨/無駄骨 ムダメシ/徒飯/無駄飯 ムダン/無断 ムチ/無恥/無知/笞/鞭 ムチウチショウ/むちうち症/むち打ち症/鞭打ち症 ムチツジョ/無秩序 ムチャ/無茶 ムチャクチャ/無茶苦茶 ムチュウ/夢中/霧中 ムチン/無賃 ムッシュー ムッター ムッツ/六つ/６つ ムツ ムツウ/無痛 ムツキ/睦月/襁褓 ムツギリ/六つ切り ムツゴト/睦言 ムツゴロウ/むつ五郎 ムツドキ/六つ時 ムツマヤカ/睦まやか ムテ/無手 ムテイケイ/無定形 ムテイケン/無定見 ムテイコウ/無抵抗 ムテカツリュウ/無手勝流 ムテキ/無敵/霧笛 ムテッポウ/無鉄砲 ムデン/無電 ムトウハ/無党派 ムトウヒョウ/無投票 ムトクテン/無得点 ムトドケ/無届/無届け ムトンジャク/無頓着 ムトンチャク ムトントン/無とん着 ムドウ/無道 ムドク/無毒 ムナイタ/胸板 ムナガワラ/棟瓦 ムナギ/棟木 ムナクソ/胸くそ/胸糞 ムナグラ/胸ぐら/胸倉 ムナゲ/胸毛 ムナサキ/胸先 ムナサワギ/胸騒ぎ ムナザンヨウ/胸算用 ムナシサ ムナダカ/胸高 ムナツキハッチョウ/胸突き八丁/胸突八丁 ムナヅモリ/胸積り ムナヒモ/胸紐 ムナモト/胸元 ムニ/無二 ムニエル ムニムサン/無二無三 ムニンカ/無認可 ムニンショ/無任所 ムネ/宗/旨/棟/胸 ムネアゲ/棟上げ ムネアテ/胸当/胸当て ムネウチ/刀背打ち ムネガワラ/棟瓦 ムネキュン/胸きゅん ムネクソ/胸糞 ムネサンズン/胸三寸 ムネツ/無熱 ムネヤケ/胸焼け ムネワリナガヤ/棟割長屋 ムネン/無念 ムノウ/無能 ムノウリョク/無能力 ムハイ/無敗/無配 ムハイトウ/無配当 ムババーネ ムヒ/無比 ムヒツ/無筆 ムヒョウ/霧氷 ムヒョウジョウ/無表情 ムビ/夢寐 ムビョウ/無病 ムフウ/無風 ムフウタイ/無風帯 ムフンベツ/無分別 ムヘン/無辺 ムヘンザイ/無辺際 ムベ/郁子 ムホウ/無法 ムホウモノ/無法者 ムホン/無品/謀反/謀叛 ムボウ/無謀 ムボウビ/無防備 ムマ/夢魔 ムミ/無味 ムミョウ/無明 ムメイ/無名/無銘 ムメイシ/無名指/無名氏 ムメンキョ/無免許 ムモン/無文/無紋 ムヤミ/無闇 ムヤミヤタラ/無闇矢鱈 ムユウビョウ/夢遊病 ムヨウ/無用 ムヨク/無慾/無欲 ムラ/斑/村 ムラカタ/村方 ムラギ/むら気 ムラギエ/むら消え ムラクモ/叢雲/群雲 ムラサキ/紫 ムラサキイロ/紫いろ/紫色 ムラサキツユクサ/紫露草 ムラサキハシドイ/紫丁香花 ムラサメ/村雨 ムラザト/村里 ムラシグレ/村時雨 ムラシバイ/村芝居 ムラスズメ/群雀 ムラタケ/群竹 ムラチドリ/群千鳥 ムラハチブ/村八分 ムラバライ/村払い ムラビト/村びと/村人 ムラヤク/むら役/村役 ムラヤクニン/村役人 ムラヤクバ/村役場 ムリ/無理 ムリオウジョウ/無理往生 ムリオシ/無理押し ムリシ/無利子 ムリシンジュウ/無理心中 ムリジイ/無理じい/無理強い ムリソク/無利息 ムリムタイ/無理無体 ムリヤリ/無理やり/無理矢理 ムリョウ/無りょう/無料/無量 ムリョク/無力 ムルイ/無類 ムルロア ムレ/群/群れ ムロ/室 ムロアジ/室鯵 ムロク/無祿 ムロザキ/室咲き ムロマチ/室町 ムンバイ ムーア ムース ムード ムービー ムールガイ/ムール貝 ムーン ムーンフェース ムーンライト ムーンウォーク ムービースター ムードメーカー ムードミュージック ムームー ムール ムンク ムック ムスリム ムセンラジオ/無線ラジオ ムリョウラジオ/無料ラジオ ムリョウビデオ/無料ビデオ ムスク ムスカリ ムエタイ ムガルテイコク/ムガル帝国 ムハンマド ムラサキイモ/紫芋/紫いも ムラサキキャベツ/紫キャベツ ムラサキシキブ/紫式部 ムラサキウニ/紫ウニ ムラサキタマネギ/紫玉ねぎ/紫たまねぎ ムギトロ/麦とろ ムギチョコ/麦チョコ ムギゴハン/麦ご飯/麦ごはん ムギショウチュウ/麦焼酎 ムギミソ/麦味噌 ムギカリ/麦刈り ムギワラボウ/麦わら帽 ムリナンダイ/無理難題 ムシトリアミ/虫取り網/虫とり網 ムシカゴ/虫かご/虫籠 ムシトリ/虫取り/虫捕り ムシトリスミレ ムシトリナデシコ ムシササレ/虫刺され/虫さされ ムシアツサ/蒸し暑さ ムシタオル/蒸しタオル ムシドリ/蒸し鶏 ムシケーキ/蒸しケーキ ムシバチリョウ/虫歯治療 ムシリョウリ/蒸し料理 ムセンシステム/無線システム ムセンキ/無線機 ムセンルーター/無線ルーター ムセンマイク/無線マイク ムセンマウス/無線マウス ムセンキーボード/無線キーボード ムセンツウシン/無線通信 ムセンタクシー/無線タクシー ムセンキョク/無線局 ムセンジュウジシャ/無線従事者 ムセンギシ/無線技士 ムセンジュウデン/無線充電 ムセンマイ/無洗米 ムセンインショク/無銭飲食 ムジンキ/無人機 ムジンテンポ/無人店舗 ムジンエキ/無人駅 ムジンレジ/無人レジ ムジンハンバイ/無人販売 ムジルシリョウヒン/無印良品 ムサシノ/武蔵野 ムサシボウベンケイ/武蔵坊弁慶 ムサシコスギ/武蔵小杉 ムサシ/武蔵 ムサシマル/武蔵丸 ムロマチジダイ/室町時代 ムロマチバクフ/室町幕府 ムロラン/室蘭 ムロトミサキ/室戸岬 ムツシ/むつ市 ムイカ/六日 ムソルグスキー ムッソリーニ ムネニク/胸肉/むね肉 ムネポケット/胸ポケット ムネマワリ/胸回り ムナビレ/胸びれ/胸鰭 ムゲンダイ/無限大 ムゲンキドウ/無限軌道 ムゲンループ/無限ループ ムゲンジゴク/無間地獄/無限地獄 ムリゲー/無理ゲー ムリョウゲーム/無料ゲーム ムリョウアプリ/無料アプリ ムリョウハイシン/無料配信 ムリョウケン/無料券 ムリョウチュウシャジョウ/無料駐車場 ムリスウ/無理数 ムリョウタイスウ/無量大数 ムシバキン/虫歯菌 ムカデキョウソウ/ムカデ競走 ムカエウチ/迎え撃ち ムカツキ ムカシノヒト/昔の人 ムカシアソビ/昔遊び ムキエビ/むきエビ/剥きエビ ムキチョウエキ/無期懲役 ムキカゴウブツ/無機化合物 ムキカガク/無機化学 ムキンシツ/無菌室 ムキグリ/むき栗 ムキュウケイ/無休憩 ムケイブンカザイ/無形文化財 ムケイブンカイサン/無形文化遺産 ムコセイ/無個性 ムサベツキュウ/無差別級 ムザイホウメン/無罪放免 ムセイエイガ/無声映画 ムセイフシュギ/無政府主義 ムダンチュウシャ/無断駐車 ムダンテンサイ/無断転載 ムダンケッセキ/無断欠席 ムダンケッキン/無断欠勤 ムダンガイハク/無断外泊 ムダゲ/無駄毛/ムダ毛 ムダゲショリ/ムダ毛処理 ムチャブリ/無茶ぶり/無茶振り ムチウチ/むち打ち/鞭打ち ムチモウマイ/無知蒙昧 ムテンカ/無添加 ムトウ/無糖 ムトウコーヒー/無糖コーヒー ムノウヤク/無農薬 ムバラク ムビョウソクサイ/無病息災 ムミムシュウ/無味無臭 ムミカンソウ/無味乾燥 ムメイセンシ/無名戦士 ムラオコシ/村おこし ムラマツリ/村祭り ムラマサ/村正 ムラカミ/村上 ムラカミハルキ/村上春樹 ムラオサ ムラタ/村田 ムラヤマ/村山 ムーブ ムーブメント ムーディー ムーンサルト ムーンストーン ムービーカメラ ムシャシュギョウ/武者修行 ムシャニンギョウ/武者人形 ムシャエ/武者絵 ムズカシサ/難しさ ムスイエタノール/無水エタノール ムスイアルコール/無水アルコール ムスイナベ/無水鍋 ムスイカレー/無水カレー ムスイブツ/無水物 ムスイリュウサンナトリウム/無水硫酸ナトリウム ムスビメ/結び目 ムスメムコ/娘婿 ムツゴロウオウコク/ムツゴロウ王国 ムショク/無職 ムショクトウメイ/無色透明 ムジュウリョクジョウタイ/無重力状態 ムジュウリョクシツ/無重力室 ムショウノアイ/無償の愛 ムジョウケンコウフク/無条件降伏 ムシロ ムクドリ ムホウチタイ/無法地帯 ムメンキョウンテン/無免許運転 ムユウビョウシャ/夢遊病者 ムレ/蒸れ`.split(' ');
+const DICT = new Map(); // 読み・表記 → 読み
+for (const e of MU) { const p = e.split('/'); for (const x of p) if (!DICT.has(x)) DICT.set(x, p[0]); }
+
+const hk = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
+const BIG = { ァ: 'ア', ィ: 'イ', ゥ: 'ウ', ェ: 'エ', ォ: 'オ', ッ: 'ツ', ャ: 'ヤ', ュ: 'ユ', ョ: 'ヨ', ヮ: 'ワ', ヂ: 'ジ', ヅ: 'ズ', ヲ: 'オ', ヴ: 'ブ' };
+const tail = r => { const c = r.replace(/ー+$/, '').slice(-1); return BIG[c] || c; };
+const head = r => BIG[r[0]] || r[0];
+const PREFIX = SALTS.split('\n').map(l => l.split(',')).filter(a => a[0].endsWith('化')).map(a => [a[0], a[1]]);
+
+/* IPADIC license
+Copyright 2000, 2001, 2002, 2003 Nara Institute of Science
+and Technology.  All Rights Reserved.
+
+Use, reproduction, and distribution of this software is permitted.
+Any copy of this software, whether in its original form or modified,
+must include both the above copyright notice and the following
+paragraphs.
+
+Nara Institute of Science and Technology (NAIST),
+the copyright holders, disclaims all warranties with regard to this
+software, including all implied warranties of merchantability and
+fitness, in no event shall NAIST be liable for
+any special, indirect or consequential damages or any damages
+whatsoever resulting from loss of use, data or profits, whether in an
+action of contract, negligence or other tortuous action, arising out
+of or in connection with the use or performance of this software.
+
+A large portion of the dictionary entries
+originate from ICOT Free Software.  The following conditions for ICOT
+Free Software applies to the current dictionary as well.
+
+Each User may also freely distribute the Program, whether in its
+original form or modified, to any third party or parties, PROVIDED
+that the provisions of Section 3 ("NO WARRANTY") will ALWAYS appear
+on, or be attached to, the Program, which is distributed substantially
+in the same form as set out herein and that such intended
+distribution, if actually made, will neither violate or otherwise
+contravene any of the laws and regulations of the countries having
+jurisdiction over the User or the intended distribution itself.
+
+NO WARRANTY
+
+The program was produced on an experimental basis in the course of the
+research and development conducted during the project and is provided
+to users as so produced on an experimental basis.  Accordingly, the
+program is provided without any warranty whatsoever, whether express,
+implied, statutory or otherwise.  The term "warranty" used herein
+includes, but is not limited to, any warranty of the quality,
+performance, merchantability and fitness for a particular purpose of
+the program and the nonexistence of any infringement or violation of
+any right of any third party.
+
+Each user of the program will agree and understand, and be deemed to
+have agreed and understood, that there is no warranty whatsoever for
+the program and, accordingly, the entire risk arising from or
+otherwise connected with the program is assumed by the user.
+
+Therefore, neither ICOT, the copyright holder, or any other
+organization that participated in or was otherwise related to the
+development of the program and their respective officials, directors,
+officers and other employees shall be held liable for any and all
+damages, including, without limitation, general, special, incidental
+and consequential damages, arising out of or otherwise in connection
+with the use or inability to use the program or any product, material
+or result produced or otherwise obtained by using the program,
+regardless of whether they have been advised of, or otherwise had
+knowledge of, the possibility of such damages at any time during the
+project or thereafter.  Each user will be deemed to have agreed to the
+foregoing by his or her commencement of use of the program.  The term
+"use" as used herein includes, but is not limited to, the use,
+modification, copying and distribution of the program and the
+production of secondary products from the program.
+
+In the case where the program, whether in its original form or
+modified, was distributed or delivered to or received by a user from
+any person, organization or entity other than ICOT, unless it makes or
+grants independently of ICOT any specific warranty to the user in
+writing, such person, organization or entity, will also be exempted
+from and not be held liable to the user for any such damages as noted
+above as far as the program is concerned.
+
+
+*/
+// 動物: 最初の1語に使い、ボットの手持ちにも混ぜる
+const ANIMALS = `オポッサム,死んだふりで有名な、アメリカ大陸の有袋類
+ポッサム,オーストラリアなどにすむ有袋類。オポッサムとは別の仲間
+キタオポッサム,アメリカやカナダにもすむオポッサム
+ミズオポッサム,水辺で暮らし、泳いで獲物をとるオポッサム
+ウーリーオポッサム,ふわふわの毛を持つ中南米のオポッサム
+リングテイルポッサム,巻きつく尾を持つオーストラリアの有袋類
+ピグミーポッサム,ネズミほどの大きさの小さなポッサム
+ハニーポッサム,花の蜜や花粉を食べる。和名はフクロミツスイ
+チューブワーム,深海の熱水が噴き出す場所などにすむ。和名はハオリムシ
+ミルワーム,ペットのエサでおなじみの、ゴミムシダマシ類の幼虫
+グローワーム,洞窟などで青白く光る虫。ニュージーランドの土ボタルが有名
+ブリーム,ヨーロッパなどにすむコイ科の淡水魚
+レッドドラム,北米の沿岸にすむ釣り魚
+ジャイアントクラム,世界最大級の二枚貝、オオシャコガイの英語名`.split('\n').map(l => { const [w, n] = l.split(','); return { w, r: w, n: '実在する動物。' + n }; });
+REAL.push(...ANIMALS);
+// 物質以外の実在語（最初の1語にも使う）: 表記,読み,解説
+const WORDS = `プラネタリウム,,丸天井に星空を映し出す施設
+サナトリウム,,結核などの長期療養に使われた施設
+アクアリウム,,水生生物を飼う水槽や水族館のこと
+テラリウム,,ガラス容器の中で植物などを育てる楽しみ方
+ビバリウム,,生き物のすむ環境を再現した飼育容器
+ソラリウム,,日光浴をするための部屋
+アトリウム,,建物の中にある、天井の高い吹き抜けの広間
+シンポジウム,,討論会。語源はギリシャ語の「共に飲む」
+ギムナジウム,,ドイツなどにある、大学進学を目指す中等学校
+コロッセウム,,ローマにある古代の円形闘技場
+ミレニアム,,千年の区切りのこと
+モラトリアム,,支払いなどの猶予期間
+コンソーシアム,,複数の企業や団体が作る共同事業体
+コンドミニアム,,分譲マンションやキッチン付き宿泊施設
+ゼラニウム,,窓辺の花として人気の植物
+デルフィニウム,,青い花で知られる植物。名の由来はイルカ
+アンスリウム,,つやのあるハート形の苞を持つ観葉植物
+カラジウム,,色鮮やかな葉を楽しむ観葉植物
+アリウム,,丸い花を咲かせるネギの仲間
+デンドロビウム,,ランの仲間
+シンビジウム,,贈り物にも使われるランの仲間
+オンシジウム,,黄色い小花をたくさんつけるランの仲間
+エピデンドラム,,小花が集まって咲くランの仲間
+パフィオペディルム,,袋のような形の花びらを持つラン
+ナスタチウム,,花も葉も食べられる植物。和名は金蓮花
+アスプレニウム,,シダの仲間の観葉植物
+アジアンタム,,細かい葉が涼しげなシダの仲間
+スパティフィラム,,白い苞が美しい観葉植物
+セダム,,屋上緑化にも使われる多肉植物
+アゲラタム,,ふわふわした青紫の花。和名はカッコウアザミ
+ヒペリカム,,赤い実が花束に使われる植物
+ヘリクリサム,,かさかさした花びらを持つキク科の植物
+クリサンセマム,,キク科の花の名前
+メセンブリアンテマム,,乾燥地に生える植物の仲間。松葉菊の近縁
+オングストローム,,長さの単位。1億分の1センチ
+ケプストラム,,音声解析の用語。スペクトラムの文字を並べ替えた造語
+スペクトラム,,連続した範囲や、光などを成分に分けたもの
+アフォリズム,,短い言葉で真理を突く格言や警句
+シノニム,,同じ意味の言葉。同義語
+エピグラム,,短く機知に富んだ風刺の詩
+アナグラム,,文字を並べ替えて別の言葉を作る遊び
+パリンドローム,,前から読んでも後ろから読んでも同じ言葉。回文
+タングラム,,正方形を7つに切り分けた中国生まれのパズル
+エングラム,,脳に残る記憶の痕跡のこと
+ピクトグラム,,非常口のマークのような絵文字の案内
+ヒストグラム,,データの散らばりを示す柱状のグラフ
+ホログラム,,光の干渉で立体像を記録したもの
+ベロドローム,,自転車競技場のこと
+ヒッポドローム,,古代ギリシャやローマの競馬場
+シンドローム,,同時に現れる一連の症状。症候群
+スラローム,,旗門の間を縫って進む競技
+アナクロニズム,,時代錯誤のこと
+プラグマティズム,,実際の役に立つかを重んじる哲学
+ダダイズム,,20世紀初めに起きた、常識を壊す芸術運動
+キュビスム,,ピカソらが始めた立体派の芸術運動
+フォービスム,,マティスらの「野獣派」と呼ばれる絵画運動
+シュルレアリスム,,無意識や夢を描く超現実主義の芸術運動
+アニミズム,,あらゆるものに霊が宿るという考え方
+シャーマニズム,,霊と交信する人を中心にした信仰
+トーテム,,ある集団と結びつきを持つとされる動植物など
+マンネリズム,,型にはまること。「マンネリ」の元の言葉
+スノビズム,,教養や上品さをひけらかす態度
+ニヒリズム,,虚無主義のこと
+ヘレニズム,,ギリシャ風の文化や時代のこと
+ペシミズム,,悲観主義のこと
+オプティミズム,,楽観主義のこと
+エキゾチシズム,,異国情緒を好むこと
+ダイナミズム,,物事を動かす力強さ
+レクイエム,,死者の魂をしずめるための曲
+ラグタイム,,ジャズの元の一つになったアメリカの音楽
+パントマイム,,言葉を使わず体の動きで表す劇
+メトロノーム,,一定のテンポを刻む道具
+ゴーレム,,ユダヤの伝承に出てくる動く土人形
+ノーム,,地の精霊とされる小人
+ペプラム,,腰から下に広がるすそ飾りのついた服
+ギンガム,,格子柄でおなじみの綿織物
+イディオム,,慣用句のこと
+ゲノム,,生物が持つ遺伝情報のすべて
+ユニフォーム,,おそろいの制服
+ツインルーム,,ベッドが2つある客室
+ワンルーム,,仕切りのない一部屋の住まい
+ズーム,,被写体を拡大すること
+財務,ザイム,お金のやりくりに関する仕事
+残務,ザンム,やり残した仕事
+税務,ゼイム,税金に関する仕事
+白昼夢,ハクチュウム,目覚めたまま見る夢のような空想
+同床異夢,ドウショウイム,一緒にいても考えは別々であること`;
+// 物質・食べ物・道具など（最初の1語には使わない）
+const THINGS = `エクトプラズム,,霊媒の体から出るとされた謎のもの。言葉としては実在
+ウォルフラム,,タングステンの別名。元素記号Wの由来
+コランダム,,ルビーやサファイアになる鉱物
+アマルガム,,水銀とほかの金属の合金
+バルサム,,木からとれる、香りのある樹脂
+ヌックマム,,ベトナムの魚醤。ニョクマムとも呼ぶ
+アイスクリーム,,冷たくて甘いお菓子
+ソフトクリーム,,空気を含んだやわらかい氷菓
+消しゴム,ケシゴム,鉛筆の文字を消す文房具
+輪ゴム,ワゴム,ものを束ねる輪になったゴム`;
+const parse = s => s.split('\n').map(l => { const [w, r, n] = l.split(','); return { w, r: r || w, n: '実在する言葉。' + n }; });
+const OPENERS = [...ANIMALS, ...parse(WORDS)];
+REAL.push(...parse(WORDS), ...parse(THINGS));
+{
+const $ = i => document.getElementById(i), B = document.body;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const HOLD = 1200, SELF = 3;
+const BYHEAD = {}; for (const x of REAL) (BYHEAD[head(x.r)] ??= []).push(x);
+const FBY = {}; for (const x of FAKE) (FBY[head(x)] ??= []).push(x);
+const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let S = null, tick = 0, held = 0, botT = 0, rec = { play: 0, win: 0, best: 0 };
+try { rec = { ...rec, ...JSON.parse(localStorage.getItem('doubtrium') || '{}') }; } catch {}
+
+function deal(first) { // 文字ごとに1〜4語だけ配る。最初の1回は必ず本物
+  const stock = {};
+  for (const k in BYHEAD) { const r = Math.random(); stock[k] = shuffle(BYHEAD[k].filter(x => x.r !== first.r)).slice(0, r < .3 ? 1 : r < .65 ? 2 : r < .88 ? 3 : 4); }
+  return stock;
+}
+function makeFake(k) {
+  const used = new Set(S.log.map(x => x.w)), names = shuffle(FAKE).filter(f => !S.fakes.includes(f));
+  const own = names.filter(f => head(f) === k), pre = PREFIX.filter(p => head(p[1]) === k);
+  let e, w, r;
+  if (pre.length && Math.random() < .6 && names.length) { const p = pick(pre); e = pick(names); w = p[0] + e; r = p[1] + e; }
+  else if (own.length) { e = own[0]; w = r = e; if (Math.random() < .3) { const c = pick(['ナトリウム', 'カリウム', 'カルシウム']); w = e + '酸' + c; r = e + 'サン' + c; } }
+  else if (pre.length && names.length) { const p = pick(pre); e = pick(names); w = p[0] + e; r = p[1] + e; }
+  if (!w || used.has(w)) return null;
+  S.fakes.push(e);
+  return { w, r, fake: true, n: `「${e}」という元素は存在しません` };
+}
+function begin() {
+  const first = pick(OPENERS.filter(x => BYHEAD[head(x.r)].length > 1));
+  S = { stock: deal(first), log: [{ ...first, bot: true }], fakes: [], self: SELF, limit: +document.querySelector('[name=t]:checked').value, phase: 'you', end: null };
+  msg(''); draw(true); turn(); $('in').focus({ preventScroll: true });
+}
+const hk2 = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+const last = () => S.log.findLast(x => x.bot);
+const turns = () => S.log.filter(x => !x.bot).length;
+function msg(t, bad) { $('msg').textContent = t; $('msg').className = bad ? 'bad' : ''; $('self').hidden = true; }
+function turn() {
+  clearInterval(tick); if (!S.limit) return;
+  S.due = Date.now() + S.limit * 1000;
+  const f = () => { if (S.phase !== 'you') return clearInterval(tick); const l = S.due - Date.now(); $('time').firstChild.style.width = Math.max(0, l / S.limit / 10) + '%'; if (l <= 0 && !held) finish(false, '時間切れです。'); };
+  f(); tick = setInterval(f, 200);
+}
+function submit(force) {
+  if (!S || S.phase !== 'you') return;
+  const raw = $('in').value.trim(); if (!raw) return;
+  const bad = x => tail(x) === 'ン' ? 2 : S.stock[tail(x)] ? 0 : 1; // 読みが複数ある漢字は、負けにならない読みを優先
+  const h = hk(raw), need = tail(last().r), from = k => [DICT.get(k)].filter(x => x && head(x) === need).sort((a, b) => bad(a) - bad(b))[0];
+  const known = from(raw) || from(h), r = known || h;
+  if (!/^[ァ-ヶー]+$/.test(r)) return msg('読めない漢字か記号があります。ひらがなで入れてください', true);
+  if (head(r) !== need) return msg(`「${need}」で始まる言葉にしてください`, true);
+  if (!known && r.replace(/ー+$/, '').length < 2) return msg('2文字以上の言葉にしてください', true);
+  if (!known && !force) {
+    msg(`「${raw}」は辞書にありません`, true);
+    if (S.self > 0) { $('self').hidden = false; $('self').textContent = `実在する名詞なので使う（残り${S.self}回）`; }
+    return;
+  }
+  const t = tail(r), me = { w: raw, r };
+  const same = S.log.find(x => x.r === r), dup = !!same && S.log.some(x => hk(x.w) === h);
+  if (same && !dup) return msg(`「${hk2(r)}」という読みはもう出ています（${same.w}）。別の言葉にしてください`, true);
+  if (!dup && t !== 'ン' && !S.stock[t]) return msg(`「${t}」で終わる言葉は使えません。別の言葉にしてください`, true);
+  if (!known && force) S.self--;
+  $('in').value = ''; msg(''); S.log.push(me);
+  if (dup) return finish(false, `「${raw}」はすでに出ています。`);
+  if (t === 'ン') return finish(false, `「${raw}」は「ン」で終わっています。`);
+  S.phase = 'bot'; clearInterval(tick); draw(); botT = setTimeout(botMove, 1100);
+}
+function botMove() {
+  if (!S || S.phase !== 'bot') return;
+  const me = S.log.at(-1), t = tail(me.r), used = new Set(S.log.map(x => x.r));
+  const s = S.stock[t].filter(x => !used.has(x.r)), w = s.shift() || makeFake(t);
+  S.stock[t] = s;
+  if (!w) return finish(true, 'ボットは嘘も思いつかず、降参しました。');
+  S.log.push({ ...w, bot: true }); S.phase = 'you'; draw(true); turn(); $('in').focus({ preventScroll: true });
+}
+function finish(win, why, doubt) {
+  clearInterval(tick); clearTimeout(botT); B.classList.remove('hold'); held = 0;
+  S.phase = 'end'; S.end = { win, why, doubt };
+  rec.play++; if (win) rec.win++; rec.best = Math.max(rec.best, turns());
+  try { localStorage.setItem('doubtrium', JSON.stringify(rec)); } catch {}
+  $('in').blur(); draw(); scrollTo({ top: 0, behavior: 'smooth' });
+}
+function callDoubt() {
+  const l = last();
+  l.fake ? finish(true, 'お見事！ ボットの嘘を見破りました。', true) : finish(false, '濡れ衣でした。ボットは本当のことを言っていました。', true);
+}
+function record() { $('rec').textContent = rec.play ? `これまで${rec.play}戦${rec.win}勝。最長${rec.best}ターン` : ''; }
+function draw(pop) {
+  const p = S?.phase, e = S?.end;
+  B.classList.toggle('think', p === 'bot'); B.classList.toggle('botlose', !!e?.win); B.classList.toggle('botwin', !!e && !e.win);
+  $('start').hidden = !!S; $('play').hidden = !S || p === 'end'; $('end').hidden = p !== 'end'; $('log').hidden = !S;
+  if (!S) return record();
+  $('turn').textContent = `${turns()}ターン`; $('time').hidden = !S.limit;
+  $('send').disabled = $('doubt').disabled = $('give').disabled = p === 'bot';
+  const l = last(), me = S.log.at(-1);
+  if (p === 'bot') { $('say').textContent = `「${tail(me.r)}」か…`; $('word').textContent = '考え中'; $('read').textContent = ''; $('word').className = 'big'; }
+  else {
+    $('say').textContent = e ? (l.fake ? '実在しない' : '実在する') : S.log.length > 1 ? 'ボットの答え' : '最初の単語';
+    $('word').innerHTML = esc(l.w).replace(/[化酸](?=.)/g, '$&<wbr>'); $('word').className = 'big' + (l.w.length > 9 ? ' long' : ''); $('read').textContent = l.r === l.w ? '' : hk2(l.r);
+  }
+  if (pop) { $('card').classList.remove('pop'); void $('card').offsetWidth; $('card').classList.add('pop'); }
+  const cnt = {}; S.log.forEach(x => { if (!x.bot && tail(x.r) !== 'ン') cnt[tail(x.r)] = (cnt[tail(x.r)] || 0) + 1; });
+  $('tbox').hidden = !e || !Object.keys(cnt).length; // プレイ中は仕組みのヒントになるので隠す
+  $('tally').innerHTML = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<li>${esc(k)} ${n}回</li>`).join('');
+  $('hh').textContent = e ? '答え合わせ' : 'これまでの流れ';
+  $('hist').innerHTML = [...S.log].reverse().map(x => `<li class="${e && x.fake ? 'fake' : ''}"><small>${x.bot ? 'ボット' : 'あなた'}</small><span><b>${esc(x.w)}</b>${e && x.bot ? `<span class="n">${x.fake ? '嘘。' : ''}${esc(x.n)}</span>` : ''}</span></li>`).join('');
+  if (e) {
+    $('res').textContent = e.win ? 'あなたの勝ち' : 'あなたの負け';
+    const missed = S.log.filter(x => x.fake && x !== l).length;
+    $('why').textContent = e.why + (!e.win && !e.doubt && l.fake ? `実は、最後の「${l.w}」は嘘でした。「うそつき！」と言えば勝ちでした。` : '') + (missed ? `見逃した嘘が${missed}つあります。` : '');
+    $('verdict').innerHTML = `<b>${esc(l.w)}</b><p>${esc(l.n)}</p>`;
+    $('copy').textContent = '結果をコピー';
+  }
+}
+$('go').onclick = begin;
+$('again').onclick = () => { S = null; $('turn').textContent = ''; $('say').textContent = 'ボットとしりとり'; $('word').textContent = '見破れるか'; $('word').className = 'big'; $('read').textContent = ''; draw(); scrollTo({ top: 0 }); $('go').focus({ preventScroll: true }); };
+$('f').onsubmit = ev => { ev.preventDefault(); submit(); };
+$('self').onclick = () => submit(true);
+$('in').oninput = () => { if ($('msg').textContent) msg(''); };
+let armed = 0;
+$('give').onclick = () => { if (Date.now() - armed < 4000) { armed = 0; $('give').textContent = '降参する'; finish(false, '降参しました。'); } else { armed = Date.now(); $('give').textContent = 'もう一度押すと降参'; setTimeout(() => { $('give').textContent = '降参する'; }, 4000); } };
+const down = () => { if (held || S?.phase !== 'you') return; B.classList.add('hold'); try { navigator.vibrate?.(40); } catch {} held = setTimeout(() => { held = 0; B.classList.remove('hold'); callDoubt(); }, HOLD); };
+const up = () => { if (!held) return; clearTimeout(held); held = 0; B.classList.remove('hold'); msg('宣言をやめました。宣言するときは押し続けてください'); };
+const D = $('doubt');
+D.onpointerdown = ev => { if (ev.button) return; ev.preventDefault(); try { D.setPointerCapture(ev.pointerId); } catch {} down(); };
+D.onpointerup = D.onpointercancel = D.onblur = up; D.oncontextmenu = ev => ev.preventDefault();
+D.onkeydown = ev => { if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); if (!ev.repeat) down(); } };
+D.onkeyup = up;
+$('copy').onclick = async () => {
+  const l = last(), t = `うそつきしりとり ${turns()}ターンで${S.end.win ? '勝利' : '敗北'}\n${S.end.doubt ? (S.end.win ? `「${l.w}」の嘘を見破った` : `実在する「${l.w}」を嘘つき呼ばわりして負けた`) : `最後の相手は「${l.w}」`}`;
+  try { await navigator.clipboard.writeText(t); $('copy').textContent = 'コピーしました'; } catch { $('copy').textContent = 'コピーできませんでした'; }
+};
+const boot = d => { if (d?.S) { S = d.S; if (S.phase === 'bot') botT = setTimeout(botMove, 1100); } draw(); if (S?.phase === 'you') turn(); };
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ S }));
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script></body></html>
