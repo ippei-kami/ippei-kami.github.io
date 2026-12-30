@@ -2,6 +2,14 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>うそつきしりとり</title>
 <meta name="description" content="ボットは時々、存在しない言葉をでっちあげる。嘘を見破れば勝ちのしりとりゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="うそつきしりとり">
+<meta property="og:description" content="ボットは時々、存在しない言葉をでっちあげる。嘘を見破れば勝ちのしりとりゲーム。">
+<meta property="og:url" content="https://ippei-kami.github.io/usotsuki/">
+<meta property="og:image" content="https://ippei-kami.github.io/usotsuki/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-4H7RPSBWNE"></script>
@@ -714,7 +722,7 @@ D.onpointerup = D.onpointercancel = D.onblur = up; D.oncontextmenu = ev => ev.pr
 D.onkeydown = ev => { if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); if (!ev.repeat) down(); } };
 D.onkeyup = up;
 $('copy').onclick = async () => {
-  const l = last(), t = `うそつきしりとり ${turns()}ターンで${S.end.win ? '勝利' : '敗北'}\n${S.end.doubt ? (S.end.win ? `「${l.w}」の嘘を見破った` : `実在する「${l.w}」を嘘つき呼ばわりして負けた`) : `最後の相手は「${l.w}」`}`;
+  const l = last(), t = `うそつきしりとり ${turns()}ターンで${S.end.win ? '勝利' : '敗北'}\n${S.end.doubt ? (S.end.win ? `「${l.w}」の嘘を見破った` : `実在する「${l.w}」を嘘つき呼ばわりして負けた`) : `最後の相手は「${l.w}」`}\nhttps://ippei-kami.github.io/usotsuki/`;
   try { await navigator.clipboard.writeText(t); $('copy').textContent = 'コピーしました'; } catch { $('copy').textContent = 'コピーできませんでした'; }
 };
 const boot = d => { if (d?.S) { S = d.S; if (S.phase === 'bot') botT = setTimeout(botMove, 1100); } draw(); if (S?.phase === 'you') turn(); };
