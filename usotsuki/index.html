@@ -26,10 +26,13 @@ header h1{font-size:24px}header p{margin:0;font-weight:900;font-variant-numeric:
 #stage{position:relative;overflow:hidden;transition:background .5s}
 #stage .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:end;gap:12px;position:relative;padding-bottom:22px}
 #stage::after{content:"";position:absolute;inset:auto 0 0;height:22px;background:var(--ink)}
-#bot{width:100%;max-width:140px;display:block;justify-self:center;position:relative;z-index:1}
+#bot{width:100%;max-width:190px;display:block;justify-self:center;position:relative;z-index:1}
 #bot .gl{animation:gl 2.6s infinite ease-in-out;transform-box:fill-box;transform-origin:center}#bot .g2{animation-delay:1.3s}
 @keyframes gl{50%{transform:scale(.2);opacity:.3}}
 .think #bot .eyes{transform:translateY(-5px)}
+#bot .hand{transition:transform .35s ease-out}#bot .bob{animation:bob 2.2s infinite ease-in-out}#bot .hr .bob{animation-delay:-1.1s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.think #bot .hl{transform:translate(52px,26px)}.botwin #bot .hl{transform:translate(2px,-62px)}.botwin #bot .hr{transform:translate(-2px,-62px)}.botlose #bot .hand{transform:translateY(28px)}.hold #bot .hl{transform:translate(34px,-20px)}.hold #bot .hr{transform:translate(-30px,-20px)}
 #bot .win,#bot .lose{display:none}.botlose #bot .lose,.botwin #bot .win{display:inline}.botlose #bot .norm,.botwin #bot .norm{display:none}
 #card{background:var(--paper);border:3px solid var(--ink);border-radius:6px;padding:12px 14px 14px;margin:4px 0 14px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:7px 7px 0 var(--y2)}
 #card p{margin:0;font-weight:700;font-size:14px;color:var(--mute)}
@@ -42,23 +45,20 @@ header h1{font-size:24px}header p{margin:0;font-weight:900;font-variant-numeric:
 </style>
 <header><div class="wrap"><h1>うそつきしりとり</h1><p id="turn"></p></div></header>
 <section id="stage" aria-label="ボットの単語"><div class="wrap">
-<svg id="bot" viewBox="0 0 200 236" role="img" aria-label="四角く透きとおったボット">
-<g stroke="#17130a" stroke-width="6" stroke-linejoin="round">
-<path d="M52 34H92V74H52Z" fill="#fff3f0"/><path d="M52 34L66 20H106L92 34Z" fill="#fff"/><path d="M92 34L106 20V60L92 74Z" fill="#f0a9a6"/>
-<path d="M28 100L60 66H184L152 100Z" fill="#fff"/><path d="M152 100L184 66V190L152 224Z" fill="#f0a9a6"/><path d="M28 100H152V224H28Z" fill="#ffdcd7"/>
-</g>
-<path d="M66 91L78 77H146L132 91Z" fill="none" stroke="#f0a9a6" stroke-width="4" stroke-linejoin="round"/>
-<path d="M31 221V103H92Z" fill="#fff3f0"/><path d="M42 134V114H62" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<g stroke="#17130a" stroke-width="5" stroke-linejoin="round"><path d="M140 190H174V224H140Z" fill="#fff3f0"/><path d="M140 190L152 178H186L174 190Z" fill="#fff"/><path d="M174 190L186 178V212L174 224Z" fill="#f0a9a6"/></g>
-<g fill="#fff"><path class="gl" d="M170 26L174 38L186 42L174 46L170 58L166 46L154 42L166 38Z"/><path class="gl g2" d="M22 56L25 64L33 67L25 70L22 78L19 70L11 67L19 64Z"/></g>
-<g transform="translate(-14 -8)"><g class="eyes"><circle cx="76" cy="158" r="17" fill="#fff" stroke="#17130a" stroke-width="5"/><circle cx="124" cy="158" r="17" fill="#fff" stroke="#17130a" stroke-width="5"/>
+<svg id="bot" viewBox="0 0 244 190" role="img" aria-label="四角く透きとおったボット">
+<g fill="#fff"><path class="gl" d="M214 20L218 32L230 36L218 40L214 52L210 40L198 36L210 32Z"/><path class="gl g2" d="M34 44L37 52L45 55L37 58L34 66L31 58L23 55L31 52Z"/></g>
+<g stroke="#17130a" stroke-width="6" stroke-linejoin="round"><path d="M62 64L88 38H188L162 64Z" fill="#fff"/><path d="M162 64L188 38V160L162 186Z" fill="#f0a9a6"/><path d="M62 64H162V186H62Z" fill="#ffdcd7"/></g>
+<path d="M94 57L103 46H159L148 57Z" fill="none" stroke="#f0a9a6" stroke-width="4" stroke-linejoin="round"/>
+<path d="M65 183V67H118Z" fill="#fff3f0"/><path d="M74 92V76H90" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(12 -40)"><g class="eyes"><circle cx="76" cy="158" r="17" fill="#fff" stroke="#17130a" stroke-width="5"/><circle cx="124" cy="158" r="17" fill="#fff" stroke="#17130a" stroke-width="5"/>
 <g class="norm"><circle cx="80" cy="158" r="7"/><circle cx="128" cy="158" r="7"/></g>
 <g class="win"><path d="M66 162Q76 146 86 162M114 162Q124 146 134 162" fill="none" stroke="#17130a" stroke-width="6" stroke-linecap="round"/></g>
 <g class="lose"><path d="M69 151L83 165M83 151L69 165M117 151L131 165M131 151L117 165" stroke="#17130a" stroke-width="6" stroke-linecap="round"/></g></g>
 <path class="norm" d="M84 192Q104 202 122 188" fill="none" stroke="#17130a" stroke-width="6" stroke-linecap="round"/>
 <path class="win" d="M76 184H124Q120 210 100 210T76 184Z" fill="#fff" stroke="#17130a" stroke-width="5" stroke-linejoin="round"/>
 <ellipse class="lose" cx="100" cy="197" rx="10" ry="12" fill="#17130a"/></g>
-<path class="lose" d="M112 100L104 114L118 122L110 134" fill="none" stroke="#17130a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="lose" d="M124 64L116 76L128 84L121 94" fill="none" stroke="#17130a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="hand hl"><g class="bob" stroke="#17130a" stroke-width="5" stroke-linejoin="round"><path d="M10 122h32v32h-32Z" fill="#ffdcd7"/><path d="M10 122l9-9h32l-9 9Z" fill="#fff"/><path d="M42 122l9-9v32l-9 9Z" fill="#f0a9a6"/></g></g><g class="hand hr"><g class="bob" stroke="#17130a" stroke-width="5" stroke-linejoin="round"><path d="M196 122h32v32h-32Z" fill="#ffdcd7"/><path d="M196 122l9-9h32l-9 9Z" fill="#fff"/><path d="M228 122l9-9v32l-9 9Z" fill="#f0a9a6"/></g></g>
 </svg>
 <div id="card" aria-live="polite"><p id="say">ボットとしりとり</p><div id="word" class="big">見破れるか</div><p id="read"></p></div>
 </div></section>
@@ -90,7 +90,7 @@ fieldset label:has(:checked){background:var(--y)}input[type=radio]{accent-color:
 #hist .fake b{color:var(--red)}
 #why{margin:10px 0 0;font-size:17px}#verdict{border:3px solid var(--ink);border-radius:6px;padding:12px 14px;margin:16px 0 0;background:var(--y)}
 #verdict b{font-size:19px;overflow-wrap:anywhere}#verdict p{margin:4px 0 0}
-#who{margin:14px 0 0;font-weight:700}#ai{margin:8px 0 0;font-size:13px;color:var(--mute)}
+#ai{margin:8px 0 0;font-size:13px;color:var(--mute)}
 footer{font-size:13px;color:var(--mute);margin-top:32px}
 </style>
 <main><div class="wrap">
@@ -109,7 +109,7 @@ footer{font-size:13px;color:var(--mute);margin-top:32px}
 <button id="doubt" type="button"><i></i><span class="big">うそつき！</span><span><small>長押しで宣言。外れたら即負け</small></span></button>
 <div class="row"><button id="give" type="button">降参する</button></div></section>
 
-<section id="end" hidden><h2 id="res"></h2><p id="why"></p><div id="verdict"></div><p id="ai">単語の解説はAIが書いたもので、誤りが含まれることがあります。</p><p id="who">ボットの正体は、塩化ナトリウム。つまり塩の結晶でした。</p>
+<section id="end" hidden><h2 id="res"></h2><p id="why"></p><div id="verdict"></div><p id="ai">単語の解説はAIが書いたもので、誤りが含まれることがあります。</p>
 <div class="row"><button class="go" id="again">もう一度</button><button id="copy">結果をコピー</button></div></section>
 
 <section id="log" hidden><div id="tbox"><h3>ボットに渡した文字</h3><ul id="tally"></ul></div><h3 id="hh">これまでの流れ</h3><ol id="hist"></ol></section>
