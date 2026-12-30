@@ -90,7 +90,7 @@ fieldset label:has(:checked){background:var(--y)}input[type=radio]{accent-color:
 #hist .fake b{color:var(--red)}
 #why{margin:10px 0 0;font-size:17px}#verdict{border:3px solid var(--ink);border-radius:6px;padding:12px 14px;margin:16px 0 0;background:var(--y)}
 #verdict b{font-size:19px;overflow-wrap:anywhere}#verdict p{margin:4px 0 0}
-#who{margin:14px 0 0;font-weight:700}
+#who{margin:14px 0 0;font-weight:700}#ai{margin:8px 0 0;font-size:13px;color:var(--mute)}
 footer{font-size:13px;color:var(--mute);margin-top:32px}
 </style>
 <main><div class="wrap">
@@ -109,7 +109,7 @@ footer{font-size:13px;color:var(--mute);margin-top:32px}
 <button id="doubt" type="button"><i></i><span class="big">うそつき！</span><span><small>長押しで宣言。外れたら即負け</small></span></button>
 <div class="row"><button id="give" type="button">降参する</button></div></section>
 
-<section id="end" hidden><h2 id="res"></h2><p id="why"></p><div id="verdict"></div><p id="who">ボットの正体は、塩化ナトリウム。つまり塩の結晶でした。</p>
+<section id="end" hidden><h2 id="res"></h2><p id="why"></p><div id="verdict"></div><p id="ai">単語の解説はAIが書いたもので、誤りが含まれることがあります。</p><p id="who">ボットの正体は、塩化ナトリウム。つまり塩の結晶でした。</p>
 <div class="row"><button class="go" id="again">もう一度</button><button id="copy">結果をコピー</button></div></section>
 
 <section id="log" hidden><div id="tbox"><h3>ボットに渡した文字</h3><ul id="tally"></ul></div><h3 id="hh">これまでの流れ</h3><ol id="hist"></ol></section>
