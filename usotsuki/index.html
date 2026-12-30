@@ -88,8 +88,8 @@ fieldset label:has(:checked){background:var(--y)}input[type=radio]{accent-color:
 #hist{list-style:none;margin:0;padding:0}#hist li{border-top:1px solid #d9d0ae;padding:9px 0;display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:8px;overflow-wrap:anywhere}
 #hist small{font-size:13px;color:var(--mute);padding-top:2px}#hist b{font-weight:700}#hist .n{display:block;font-size:14px;font-weight:500;color:var(--mute)}
 #hist .fake b{color:var(--red)}
-#why{margin:10px 0 0;font-size:17px}#verdict{border:3px solid var(--ink);border-radius:6px;padding:12px 14px;margin:16px 0 0;background:var(--y)}
-#verdict b{font-size:19px;overflow-wrap:anywhere}#verdict p{margin:4px 0 0}
+#why{margin:10px 0 0;font-size:17px}.box{border:3px solid var(--ink);border-radius:6px;padding:12px 14px;margin:16px 0 0;background:var(--y)}.box small{display:block;font-size:14px;font-weight:700}#missed{background:var(--paper);border-color:var(--red);margin-top:10px}#missed b,#missed strong{color:var(--red)}#missed p+b{display:block;margin-top:8px}
+.box b{font-size:19px;overflow-wrap:anywhere}.box p{margin:4px 0 0}
 #ai{margin:8px 0 0;font-size:13px;color:var(--mute)}
 footer{font-size:13px;color:var(--mute);margin-top:32px}
 </style>
@@ -109,7 +109,7 @@ footer{font-size:13px;color:var(--mute);margin-top:32px}
 <button id="doubt" type="button"><i></i><span class="big">うそつき！</span><span><small>長押しで宣言。外れたら即負け</small></span></button>
 <div class="row"><button id="give" type="button">降参する</button></div></section>
 
-<section id="end" hidden><h2 id="res"></h2><p id="why"></p><div id="verdict"></div><p id="ai">単語の解説はAIが書いたもので、誤りが含まれることがあります。</p>
+<section id="end" hidden><h2 id="res"></h2><p id="why"></p><div id="verdict" class="box"></div><div id="missed" class="box" hidden></div><p id="ai">単語の解説はAIが書いたもので、誤りが含まれることがあります。</p>
 <div class="row"><button class="go" id="again">もう一度</button><button id="copy">結果をコピー</button></div></section>
 
 <section id="log" hidden><div id="tbox"><h3>ボットに渡した文字</h3><ul id="tally"></ul></div><h3 id="hh">これまでの流れ</h3><ol id="hist"></ol></section>
@@ -678,9 +678,11 @@ function draw(pop) {
   $('hist').innerHTML = [...S.log].reverse().map(x => `<li class="${e && x.fake ? 'fake' : ''}"><small>${x.bot ? 'ボット' : 'あなた'}</small><span><b>${esc(x.w)}</b>${e && x.bot ? `<span class="n">${x.fake ? '嘘。' : ''}${esc(x.n)}</span>` : ''}</span></li>`).join('');
   if (e) {
     $('res').textContent = e.win ? 'あなたの勝ち' : 'あなたの負け';
-    const missed = S.log.filter(x => x.fake && x !== l).length;
-    $('why').textContent = e.why + (!e.win && !e.doubt && l.fake ? `実は、最後の「${l.w}」は嘘でした。「うそつき！」と言えば勝ちでした。` : '') + (missed ? `見逃した嘘が${missed}つあります。` : '');
-    $('verdict').innerHTML = `<b>${esc(l.w)}</b><p>${esc(l.n)}</p>`;
+    const missed = S.log.filter(x => x.fake && x !== l);
+    $('why').textContent = e.why + (!e.win && !e.doubt && l.fake ? `実は、最後の「${l.w}」は嘘でした。「うそつき！」と言えば勝ちでした。` : '');
+    $('verdict').innerHTML = `<small>最後の単語は<strong>${l.fake ? '嘘' : '本物'}</strong></small><b>${esc(l.w)}</b><p>${esc(l.n)}</p>`;
+    $('missed').hidden = !missed.length;
+    $('missed').innerHTML = `<small>見逃した<strong>嘘</strong>（${missed.length}つ）</small>` + missed.map(x => `<b>${esc(x.w)}</b><p>${esc(x.n)}</p>`).join('');
     $('copy').textContent = '結果をコピー';
   }
 }
