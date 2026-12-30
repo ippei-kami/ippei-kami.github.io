@@ -722,7 +722,10 @@ D.onpointerup = D.onpointercancel = D.onblur = up; D.oncontextmenu = ev => ev.pr
 D.onkeydown = ev => { if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); if (!ev.repeat) down(); } };
 D.onkeyup = up;
 $('copy').onclick = async () => {
-  const l = last(), t = `うそつきしりとり ${turns()}ターンで${S.end.win ? '勝利' : '敗北'}\n${S.end.doubt ? (S.end.win ? `「${l.w}」の嘘を見破った` : `実在する「${l.w}」を嘘つき呼ばわりして負けた`) : `最後の相手は「${l.w}」`}\nhttps://ippei-kami.github.io/usotsuki/`;
+  // 遊ぶ前の人へのネタバレになるので、単語は入れない
+  const n = turns(), e = S.end, t = 'うそつきしりとり\n' + (e.doubt
+    ? (e.win ? `${n}ターンでボットの嘘を見破った！` : `${n}ターン目、本当のことを言ったボットをうそつき呼ばわりして負けた`)
+    : (e.win ? `${n}ターンでボットを降参させた！` : `${n}ターンでボットに負けた`)) + '\nhttps://ippei-kami.github.io/usotsuki/';
   try { await navigator.clipboard.writeText(t); $('copy').textContent = 'コピーしました'; } catch { $('copy').textContent = 'コピーできませんでした'; }
 };
 const boot = d => { if (d?.S) { S = d.S; if (S.phase === 'bot') botT = setTimeout(botMove, 1100); } draw(); if (S?.phase === 'you') turn(); };
