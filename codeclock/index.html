@@ -18,8 +18,9 @@ svg{display:block;width:min(96vw,88vh);height:auto}
 </svg>
 <script src="matrix.js"></script>
 <script>
-// 型番8・誤り訂正レベルH（約30%復元可能）なので、中央を時計に置き換えても読み取れる
-const TYPE = 8, LEVEL = 'H';
+// 誤り訂正レベルH（約30%復元可能）なので、中央を時計に置き換えても読み取れる。
+// 時計を消したときは、時刻が入る小さい型番にする
+const CLOCK_TYPE = 8, PLAIN_TYPE = 2, LEVEL = 'H';
 const QUIET = 4;  // 周囲の余白（モジュール数）
 const MARGIN = 2; // 時計の周りの余白（モジュール数）
 // 時計の文字（1ドット=1モジュール）
@@ -39,12 +40,13 @@ const FONT = {
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 let timer;
+let showClock = true;  // タップで中央の時計を消したり出したりする
 
 function render() {
   const now = new Date();
   const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
-  const qr = qrcode(TYPE, LEVEL);
+  const qr = qrcode(showClock ? CLOCK_TYPE : PLAIN_TYPE, LEVEL);
   qr.addData(time);
   qr.make();
 
@@ -58,7 +60,7 @@ function render() {
     for (let c = 0; c < n; c++) {
       const y = r - top, x = c - left;
       // 時計とその周囲の余白は、コードの代わりに文字を描く
-      const inFace = y >= -MARGIN && y < face.length + MARGIN && x >= -MARGIN && x < face[0].length + MARGIN;
+      const inFace = showClock && y >= -MARGIN && y < face.length + MARGIN && x >= -MARGIN && x < face[0].length + MARGIN;
       const dark = inFace ? face[y]?.[x] === '1' : qr.isDark(r, c);
       if (dark) d += `M${c + QUIET} ${r + QUIET}h1v1h-1z`;
     }
@@ -74,6 +76,7 @@ function render() {
   timer = setTimeout(render, 1000 - Date.now() % 1000);
 }
 
+$('code').addEventListener('click', () => { showClock = !showClock; render(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 render();
 </script>
