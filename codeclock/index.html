@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4H7RPSBWNE"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-4H7RPSBWNE');</script>
+<title>二次元コード時計</title>
+<style>
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#fff;color:#000}
+svg{display:block;width:min(96vw,88vh);height:auto}
+</style>
+</head>
+<body>
+<svg id="code" role="img" xmlns="http://www.w3.org/2000/svg">
+  <path id="modules" fill="#000" shape-rendering="crispEdges"/>
+</svg>
+<script src="matrix.js"></script>
+<script>
+// 型番8・誤り訂正レベルH（約30%復元可能）なので、中央を時計に置き換えても読み取れる
+const TYPE = 8, LEVEL = 'H';
+const QUIET = 4;  // 周囲の余白（モジュール数）
+const MARGIN = 2; // 時計の周りの余白（モジュール数）
+// 時計の文字（1ドット=1モジュール）
+const FONT = {
+  0: ['111', '101', '101', '101', '111'],
+  1: ['010', '110', '010', '010', '111'],
+  2: ['111', '001', '111', '100', '111'],
+  3: ['111', '001', '111', '001', '111'],
+  4: ['101', '101', '111', '001', '001'],
+  5: ['111', '100', '111', '001', '111'],
+  6: ['111', '100', '111', '101', '111'],
+  7: ['111', '001', '001', '001', '001'],
+  8: ['111', '101', '111', '101', '111'],
+  9: ['111', '101', '111', '001', '111'],
+  ':': ['0', '1', '0', '1', '0'],
+};
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+let timer;
+
+function render() {
+  const now = new Date();
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+  const qr = qrcode(TYPE, LEVEL);
+  qr.addData(time);
+  qr.make();
+
+  const n = qr.getModuleCount();
+  // 文字を1モジュール空けて横に並べ、行ごとのドット列にする
+  const face = [0, 1, 2, 3, 4].map(row => [...time].map(ch => FONT[ch][row]).join('0'));
+  const top = (n - face.length) / 2, left = (n - face[0].length) / 2;
+
+  let d = '';
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const y = r - top, x = c - left;
+      // 時計とその周囲の余白は、コードの代わりに文字を描く
+      const inFace = y >= -MARGIN && y < face.length + MARGIN && x >= -MARGIN && x < face[0].length + MARGIN;
+      const dark = inFace ? face[y]?.[x] === '1' : qr.isDark(r, c);
+      if (dark) d += `M${c + QUIET} ${r + QUIET}h1v1h-1z`;
+    }
+  }
+
+  const size = n + QUIET * 2;
+  $('code').setAttribute('viewBox', `0 0 ${size} ${size}`);
+  $('code').setAttribute('aria-label', `現在時刻 ${time} の二次元コード`);
+  $('modules').setAttribute('d', d);
+
+  // 次の秒の切り替わりに合わせて再描画
+  clearTimeout(timer);
+  timer = setTimeout(render, 1000 - Date.now() % 1000);
+}
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+render();
+</script>
+</body>
+</html>
