@@ -22,8 +22,8 @@ title: アプリ倉庫
 
 ## ゲーム
 * [うそつきしりとり](/usotsuki/)
-* [縦シュー](/tate/)
 * [Make 10](/make10/)
+* [縦シュー](/tate/)
 * [インクリメンタル](/incr/dist/)
 * [避けゲー](/survivor/)
 * [ピンボール](/pinball/)
