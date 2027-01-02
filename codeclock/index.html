@@ -40,7 +40,7 @@ const FONT = {
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 let timer;
-let showClock = true;  // タップで中央の時計を消したり出したりする
+let showClock = false;  // 最初はコードだけ。タップで中央の時計を出したり消したりする
 
 function render() {
   const now = new Date();
